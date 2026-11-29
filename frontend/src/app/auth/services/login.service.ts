@@ -19,8 +19,9 @@ export class LoginService {
     });
   }
 
-  updatePassword(newPassword: string): Observable<void> {
+  updatePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http.put<void>(`${environment.SERVER}/api/users/me/password`, {
+      currentPassword,
       password: newPassword,
     });
   }

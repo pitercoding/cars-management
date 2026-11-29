@@ -2,6 +2,7 @@ package com.cars.backend.config;
 
 import com.cars.backend.auth.User;
 import com.cars.backend.auth.UserRepository;
+import com.cars.backend.auth.UserRoles;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,7 +39,7 @@ public class AdminUserSeeder implements CommandLineRunner {
         admin.setFullName("Administrator");
         admin.setUsername(adminUsername);
         admin.setPassword(passwordEncoder.encode(adminPassword));
-        admin.setRole("ROLE_ADMIN");
+        admin.setRole(UserRoles.ADMIN);
         userRepository.save(admin);
     }
 }

@@ -50,6 +50,7 @@ public class User implements UserDetails {
     }
 
     @Override
+    @JsonIgnore // never serialize the password hash
     public String getPassword() {
         return password;
     }

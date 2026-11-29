@@ -1,7 +1,7 @@
 package com.cars.backend.auth;
 
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,10 +10,11 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // =========================
@@ -36,53 +37,21 @@ public class UserService {
         );
     }
 
-    private void validateCreate(User user) {
-
-        if (user.getFullName() == null || user.getFullName().isBlank()) {
-            throw new IllegalArgumentException("User name cannot be null or empty.");
-        }
-
-        if (user.getUsername() == null || user.getUsername().isBlank()) {
-            throw new IllegalArgumentException("Username cannot be null or empty.");
-        }
-
-        if (user.getPassword() == null || user.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Password cannot be null or empty.");
-        }
-
-        if (user.getRole() == null || user.getRole().isBlank()) {
-            throw new IllegalArgumentException("Role cannot be null or empty.");
-        }
-
-        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
-            throw new IllegalArgumentException("Username already exists.");
-        }
-    }
-
-    private void validateUpdate(User user) {
-
-        if (user.getFullName() == null || user.getFullName().isBlank()) {
-            throw new IllegalArgumentException("User name cannot be null or empty.");
-        }
-
-        if (user.getUsername() == null || user.getUsername().isBlank()) {
-            throw new IllegalArgumentException("Username cannot be null or empty.");
-        }
-
-        if (user.getRole() == null || user.getRole().isBlank()) {
-            throw new IllegalArgumentException("Role cannot be null or empty.");
-        }
-    }
-
     // =========================
     // CREATE
     // =========================
 
-    public UserResponseDTO postUser(User user) {
+    public UserResponseDTO postUser(UserRequestDTO dto) {
 
-        validateCreate(user);
+        if (userRepository.findByUsername(dto.getUsername()).isPresent()) {
+            throw new IllegalArgumentException("Username already exists.");
+        }
 
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User user = new User();
+        user.setFullName(dto.getFullName());
+        user.setUsername(dto.getUsername());
+        user.setRole(dto.getRole());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         return toResponseDTO(userRepository.save(user));
     }
@@ -107,18 +76,22 @@ public class UserService {
     // UPDATE
     // =========================
 
-    public UserResponseDTO updateUser(User user, Long id) {
-
-        validateUpdate(user);
+    public UserResponseDTO updateUser(UserUpdateRequestDTO dto, Long id) {
 
         User existing = getUserEntityById(id);
 
-        existing.setFullName(user.getFullName());
-        existing.setUsername(user.getUsername());
-        existing.setRole(user.getRole());
+        userRepository.findByUsername(dto.getUsername())
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new IllegalArgumentException("Username already exists.");
+                });
 
-        if (user.getPassword() != null && !user.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(user.getPassword()));
+        existing.setFullName(dto.getFullName());
+        existing.setUsername(dto.getUsername());
+        existing.setRole(dto.getRole());
+
+        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+            existing.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
 
         return toResponseDTO(userRepository.save(existing));
@@ -136,9 +109,13 @@ public class UserService {
     // =========================
     // PASSWORD
     // =========================
-    public void updatePassword(Long userId, String newPassword) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+
+    public void updatePassword(Long userId, String currentPassword, String newPassword) {
+        User user = getUserEntityById(userId);
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
