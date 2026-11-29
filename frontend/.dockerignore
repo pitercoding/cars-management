@@ -1,0 +1,8 @@
+# Keep local build output and dependencies out of the Docker build context.
+node_modules
+dist
+.angular
+.git
+*.md
+Dockerfile
+.dockerignore
