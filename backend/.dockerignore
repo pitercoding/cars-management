@@ -1,0 +1,5 @@
+# Only what the Dockerfile needs is sent to the build. Everything else
+# (build output, local config with secrets, IDE files, Git data) stays out.
+*
+!pom.xml
+!src

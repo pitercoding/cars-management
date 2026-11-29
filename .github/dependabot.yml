@@ -48,6 +48,11 @@ updates:
       day: monday
     commit-message:
       prefix: "chore(deps)"
+    # The Java version is part of the project (java.version in pom.xml and the
+    # CI JDK), so the base images move only when the whole project is upgraded.
+    ignore:
+      - dependency-name: "maven"
+      - dependency-name: "eclipse-temurin"
 
   - package-ecosystem: github-actions
     directory: /
