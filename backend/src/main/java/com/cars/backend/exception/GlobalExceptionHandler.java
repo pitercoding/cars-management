@@ -4,8 +4,10 @@ import com.cars.backend.dto.ErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -101,10 +103,48 @@ public class GlobalExceptionHandler {
     // Custom exception for preventing deletion of cars with related data
     // Returns 400 Bad Request with details about related entities
     @ExceptionHandler(CarDeletionException.class)
-    public ResponseEntity<String> handleCarDeletionException(CarDeletionException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("This car cannot be deleted because it has related data: " + ex.getDetails());
+    public ResponseEntity<ErrorResponse> handleCarDeletionException(CarDeletionException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "This car cannot be deleted because it has related data: " + ex.getDetails()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    // =============================
+    // 5b. Access Denied (403)
+    // =============================
+    // Thrown by @PreAuthorize when an authenticated user lacks the required role.
+    // Without this handler the generic fallback below would turn it into a 500.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                "You do not have permission to perform this action!"
+        );
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    // =============================
+    // 5c. Data Integrity Violation (409)
+    // =============================
+    // Unique or foreign key constraint violated at the database level
+    // (e.g. a duplicate value that slipped past the service-level checks).
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
+
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                "This operation conflicts with existing data (duplicate value or related records)!"
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     // =============================
