@@ -6,12 +6,14 @@ import com.cars.backend.entity.Owner;
 import com.cars.backend.repository.OwnerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class OwnerService {
 
     private final OwnerRepository ownerRepository;
@@ -69,6 +71,7 @@ public class OwnerService {
     }
 
     // ========== CREATE ==========
+    @Transactional
     public OwnerResponseDTO postOwner(OwnerRequestDTO request) {
         checkOwnerData(request.getFullName(), request.getDateOfBirth(), request.getDriversLicense());
         checkDriversLicenseUnique(request.getDriversLicense(), null);
@@ -94,6 +97,7 @@ public class OwnerService {
     }
 
     // ========== UPDATE ==========
+    @Transactional
     public OwnerResponseDTO updateOwner(OwnerRequestDTO request, Long id) {
         checkOwnerData(request.getFullName(), request.getDateOfBirth(), request.getDriversLicense());
         checkDriversLicenseUnique(request.getDriversLicense(), id);
@@ -107,6 +111,7 @@ public class OwnerService {
     }
 
     // ========== DELETE ==========
+    @Transactional
     public void deleteOwner(Long id) {
         Owner existing = getOwnerEntityById(id);
         ownerRepository.delete(existing);

@@ -3,10 +3,12 @@ package com.cars.backend.auth;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class UserService {
 
     private final UserRepository userRepository;
@@ -41,6 +43,7 @@ public class UserService {
     // CREATE
     // =========================
 
+    @Transactional
     public UserResponseDTO postUser(UserRequestDTO dto) {
 
         if (userRepository.findByUsername(dto.getUsername()).isPresent()) {
@@ -76,6 +79,7 @@ public class UserService {
     // UPDATE
     // =========================
 
+    @Transactional
     public UserResponseDTO updateUser(UserUpdateRequestDTO dto, Long id) {
 
         User existing = getUserEntityById(id);
@@ -101,6 +105,7 @@ public class UserService {
     // DELETE
     // =========================
 
+    @Transactional
     public void deleteUser(Long id) {
         User existing = getUserEntityById(id);
         userRepository.delete(existing);
@@ -110,6 +115,7 @@ public class UserService {
     // PASSWORD
     // =========================
 
+    @Transactional
     public void updatePassword(Long userId, String currentPassword, String newPassword) {
         User user = getUserEntityById(userId);
 

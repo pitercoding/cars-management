@@ -6,10 +6,12 @@ import com.cars.backend.entity.Brand;
 import com.cars.backend.repository.BrandRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class BrandService {
 
     private final BrandRepository brandRepository;
@@ -41,6 +43,7 @@ public class BrandService {
     }
 
     // ========== CREATE ==========
+    @Transactional
     public BrandResponseDTO postBrand(BrandRequestDTO request) {
         checkBrandData(request.getName(), request.getTaxIdentificationNumber());
 
@@ -64,6 +67,7 @@ public class BrandService {
     }
 
     // ========== UPDATE ==========
+    @Transactional
     public BrandResponseDTO updateBrand(BrandRequestDTO request, Long id) {
         checkBrandData(request.getName(), request.getTaxIdentificationNumber());
 
@@ -75,6 +79,7 @@ public class BrandService {
     }
 
     // ========== DELETE ==========
+    @Transactional
     public void deleteBrand(Long id) {
         Brand existing = getBrandEntityById(id);
         brandRepository.delete(existing);
