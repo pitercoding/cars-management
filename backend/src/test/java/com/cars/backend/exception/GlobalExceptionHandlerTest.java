@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GlobalExceptionHandlerTest {
 
@@ -38,7 +37,8 @@ class GlobalExceptionHandlerTest {
                 handler.handleCarDeletionException(new CarDeletionException("owner"));
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertTrue(response.getBody().getMessage().contains("owner"));
+        assertEquals("This car cannot be deleted because it has related data: owner",
+                response.getBody().getMessage());
     }
 
     @Test

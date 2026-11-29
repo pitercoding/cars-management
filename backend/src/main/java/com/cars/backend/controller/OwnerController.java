@@ -6,11 +6,13 @@ import com.cars.backend.service.OwnerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@Tag(name = "Owners", description = "Manage car owners")
 @RequestMapping("/api/owners")
 public class OwnerController {
 

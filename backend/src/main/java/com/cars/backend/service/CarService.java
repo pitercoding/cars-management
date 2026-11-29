@@ -168,7 +168,7 @@ public class CarService {
 
         if (existing.getOwner() != null || !existing.getAccessories().isEmpty()) {
             throw new CarDeletionException(
-                    "This car cannot be deleted because it has related data (owner or accessories)."
+                    "owner or accessories"
             );
         }
 
