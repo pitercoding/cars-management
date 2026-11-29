@@ -6,10 +6,21 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The workflow only reads the repository; it never needs to write to it.
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run that is still in progress.
+# Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   backend:
     name: Backend (build + test)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       postgres:
@@ -36,9 +47,17 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # BackendApplicationTests boots the full Spring context, so it needs a
-      # real database. The prod profile is env-var driven and secret-free,
-      # so it's reused here against the throwaway PostgreSQL service above.
+      # No secret is stored in the repository: the JWT signing key is generated
+      # for each run and only lives for the duration of the job.
+      - name: Generate a throwaway JWT secret
+        run: |
+          secret="$(openssl rand -base64 32)"
+          echo "::add-mask::$secret"
+          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
+
+      # The integration tests boot the full Spring context and call the API,
+      # so they need a real database. The prod profile is env-var driven, so it
+      # is reused here against the throwaway PostgreSQL service above.
       - name: Build and test
         working-directory: backend
         env:
@@ -46,12 +65,20 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/cars_management
           SPRING_DATASOURCE_USERNAME: postgres
           SPRING_DATASOURCE_PASSWORD: postgres
-          JWT_SECRET: RwxTTbx7oXdX855ylJlPsuwBdQuXpqs+Txfa1Q9QAbI=
         run: ./mvnw -B clean verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports
+          retention-days: 7
 
   frontend:
     name: Frontend (build + test)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -75,10 +102,9 @@ jobs:
         working-directory: frontend
         run: npx ng test --watch=false --browsers=ChromeHeadless
 
-      # Known finding from AUDIT.md: 46 vulnerabilities as of this writing,
-      # mostly from being on Angular 20.x. Reported but non-blocking until
-      # the dependency upgrade (AUDIT.md item 9) lands, so CI stays green
-      # in the meantime instead of being red from day one.
+      # Only runtime (production) dependencies are checked. The result is shown
+      # in the log but does not fail the build: Dependabot opens the update PRs,
+      # and some advisories have no fix available yet.
       - name: Dependency audit (report only)
         working-directory: frontend
-        run: npm audit --audit-level=high || true
+        run: npm audit --omit=dev --audit-level=high || true
