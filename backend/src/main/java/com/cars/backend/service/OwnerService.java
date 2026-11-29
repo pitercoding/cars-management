@@ -3,6 +3,7 @@ package com.cars.backend.service;
 import com.cars.backend.dto.OwnerRequestDTO;
 import com.cars.backend.dto.OwnerResponseDTO;
 import com.cars.backend.entity.Owner;
+import com.cars.backend.exception.ConflictException;
 import com.cars.backend.repository.OwnerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
@@ -114,6 +115,13 @@ public class OwnerService {
     @Transactional
     public void deleteOwner(Long id) {
         Owner existing = getOwnerEntityById(id);
+
+        // Deleting an owner that still has a car would leave the car pointing to a
+        // removed row, which used to surface as a 500.
+        if (existing.getCar() != null) {
+            throw new ConflictException("This owner cannot be deleted because they are linked to a car.");
+        }
+
         ownerRepository.delete(existing);
     }
 

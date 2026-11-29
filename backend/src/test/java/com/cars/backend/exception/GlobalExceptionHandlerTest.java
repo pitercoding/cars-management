@@ -42,6 +42,15 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void conflictExceptionReturns409WithItsMessage() {
+        ResponseEntity<ErrorResponse> response =
+                handler.handleConflict(new ConflictException("still in use"));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("still in use", response.getBody().getMessage());
+    }
+
+    @Test
     void unknownExceptionStillReturns500() {
         ResponseEntity<ErrorResponse> response = handler.handleGeneric(new RuntimeException("boom"));
 
