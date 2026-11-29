@@ -1,10 +1,12 @@
 package com.cars.backend.auth;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,6 +19,7 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
+@Table(name = "users") // "user" is a reserved word in PostgreSQL
 @Getter
 @Setter
 public class User implements UserDetails {
@@ -29,6 +32,7 @@ public class User implements UserDetails {
     private String fullName;
 
     @NotBlank(message = "Username is required!")
+    @Column(unique = true)
     private String username;
 
     @NotBlank(message = "Password is required!")

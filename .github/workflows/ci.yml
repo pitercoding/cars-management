@@ -12,15 +12,16 @@ jobs:
     runs-on: ubuntu-latest
 
     services:
-      mysql:
-        image: mysql:8
+      postgres:
+        image: postgres:17
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: cars_management
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cars_management
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd="mysqladmin ping --silent"
+          --health-cmd="pg_isready -U postgres"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -37,14 +38,14 @@ jobs:
 
       # BackendApplicationTests boots the full Spring context, so it needs a
       # real database. The prod profile is env-var driven and secret-free,
-      # so it's reused here against the throwaway MySQL service above.
+      # so it's reused here against the throwaway PostgreSQL service above.
       - name: Build and test
         working-directory: backend
         env:
           SPRING_PROFILES_ACTIVE: prod
-          SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/cars_management
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: root
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/cars_management
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: postgres
           JWT_SECRET: RwxTTbx7oXdX855ylJlPsuwBdQuXpqs+Txfa1Q9QAbI=
         run: ./mvnw -B clean verify
 
