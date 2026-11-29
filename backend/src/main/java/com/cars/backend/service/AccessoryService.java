@@ -6,10 +6,12 @@ import com.cars.backend.entity.Accessory;
 import com.cars.backend.repository.AccessoryRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class AccessoryService {
 
     private final AccessoryRepository accessoryRepository;
@@ -37,6 +39,7 @@ public class AccessoryService {
     }
 
     // ========== CREATE ==========
+    @Transactional
     public AccessoryResponseDTO postAccessory(AccessoryRequestDTO request) {
         checkAccessoryData(request.getName());
 
@@ -63,6 +66,7 @@ public class AccessoryService {
     }
 
     // ========== UPDATE ==========
+    @Transactional
     public AccessoryResponseDTO updateAccessory(AccessoryRequestDTO request, Long id) {
         checkAccessoryData(request.getName());
 
@@ -78,6 +82,7 @@ public class AccessoryService {
     }
 
     // ========== DELETE ==========
+    @Transactional
     public void deleteAccessory(Long id) {
         Accessory existing = getAccessoryEntityById(id);
         accessoryRepository.delete(existing);

@@ -32,11 +32,11 @@ public class Car {
 
     private int manufactureYear;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "brand_id", nullable = false) // FK
     private Brand brand;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", unique = true)
     @JsonManagedReference
     private Owner owner;

@@ -6,6 +6,7 @@ import com.cars.backend.service.CarService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,6 +31,14 @@ public class CarController {
     @GetMapping
     public List<CarResponseDTO> getAllCars() {
         return carService.getAllCars();
+    }
+
+    // Optional pagination: GET /api/cars?page=0&size=10 (the plain GET /api/cars
+    // still returns the full list for existing clients).
+    @GetMapping(params = "page")
+    public PagedModel<CarResponseDTO> getCarsPage(@RequestParam int page,
+                                                  @RequestParam(defaultValue = "10") int size) {
+        return carService.getCarsPage(page, size);
     }
 
     // AUTOMATICALLY DERIVED QUERY

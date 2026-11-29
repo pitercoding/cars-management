@@ -15,12 +15,18 @@ import com.cars.backend.repository.BrandRepository;
 import com.cars.backend.repository.CarRepository;
 import com.cars.backend.repository.OwnerRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class CarService {
 
     private final CarRepository carRepository;
@@ -96,6 +102,7 @@ public class CarService {
     }
 
     // ========== CREATE ========== //
+    @Transactional
     public CarResponseDTO postCar(CarRequestDTO request) {
         checkCarData(request.getName(), request.getManufactureYear());
 
@@ -111,8 +118,22 @@ public class CarService {
     }
 
     // ========== READ ========== //
+    public static final int MAX_PAGE_SIZE = 100;
+
     public List<CarResponseDTO> getAllCars() {
         return carRepository.findAll().stream().map(this::toResponseDTO).toList();
+    }
+
+    /**
+     * Optional paginated listing, ordered by id. The page size is clamped to
+     * 1..MAX_PAGE_SIZE so a client cannot ask for an unbounded page.
+     */
+    public PagedModel<CarResponseDTO> getCarsPage(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+
+        Page<Car> result = carRepository.findAll(PageRequest.of(safePage, safeSize, Sort.by("id")));
+        return new PagedModel<>(result.map(this::toResponseDTO));
     }
 
     public Car getCarEntityById(Long id) {
@@ -125,6 +146,7 @@ public class CarService {
     }
 
     // ========== UPDATE ========== //
+    @Transactional
     public CarResponseDTO updateCar(CarRequestDTO request, Long id) {
         checkCarData(request.getName(), request.getManufactureYear());
         Car existing = getCarEntityById(id);
@@ -140,6 +162,7 @@ public class CarService {
     }
 
     // ========== DELETE ========== //
+    @Transactional
     public void deleteCar(Long id) {
         Car existing = getCarEntityById(id);
 
