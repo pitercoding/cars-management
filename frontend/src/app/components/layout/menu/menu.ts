@@ -30,6 +30,7 @@ export class Menu {
     const { value: passwords } = await Swal.fire({
       title: 'Change Password',
       html:
+        `<input id="current-password" type="password" class="swal2-input" placeholder="Current password">` +
         `<input id="new-password" type="password" class="swal2-input" placeholder="New password">` +
         `<input id="confirm-password" type="password" class="swal2-input" placeholder="Confirm password">`,
       focusConfirm: false,
@@ -38,11 +39,13 @@ export class Menu {
       confirmButtonColor: '#499b75ff',
       cancelButtonColor: '#b44f59ff',
       preConfirm: () => {
+        const currentPassword = (document.getElementById('current-password') as HTMLInputElement)
+          .value;
         const newPassword = (document.getElementById('new-password') as HTMLInputElement).value;
         const confirmPassword = (document.getElementById('confirm-password') as HTMLInputElement)
           .value;
 
-        if (!newPassword || !confirmPassword) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
           Swal.showValidationMessage('All fields are required');
           return;
         }
@@ -57,13 +60,13 @@ export class Menu {
           return;
         }
 
-        return newPassword;
+        return { currentPassword, newPassword };
       },
     });
 
     if (!passwords) return;
 
-    this.loginService.updatePassword(passwords).subscribe({
+    this.loginService.updatePassword(passwords.currentPassword, passwords.newPassword).subscribe({
       next: async () => {
         await Swal.fire({
           icon: 'success',
@@ -75,7 +78,8 @@ export class Menu {
         this.loginService.removeToken();
         window.location.href = '/login';
       },
-      error: () => Swal.fire('Error', 'Could not update password', 'error'),
+      error: (err) =>
+        Swal.fire('Error', err.error?.message || 'Could not update password', 'error'),
     });
   }
 
