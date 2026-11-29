@@ -130,6 +130,21 @@ public class GlobalExceptionHandler {
     }
 
     // =============================
+    // 5d. Conflict (409)
+    // =============================
+    // Business rule violations caused by the current state of the data
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    // =============================
     // 5c. Data Integrity Violation (409)
     // =============================
     // Unique or foreign key constraint violated at the database level
