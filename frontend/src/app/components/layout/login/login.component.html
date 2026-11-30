@@ -2,6 +2,37 @@
   <main class="login-card">
     <h1 class="login-title h3">Sign In</h1>
 
+    <!-- The backend runs on a free plan and sleeps when idle; this tells the person why
+         the first access is slow. It is a live region so screen readers hear the change. -->
+    <div class="server-status" role="status">
+      @switch (serverStatus.state()) {
+        @case ('checking') {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span>
+            Waking up the server. On the free plan this can take up to a minute or two, and you can
+            sign in meanwhile.
+          </span>
+        }
+        @case ('ready') {
+          <i class="fas fa-circle-check text-success" aria-hidden="true"></i>
+          <span>Server ready.</span>
+        }
+        @case ('unreachable') {
+          <i class="fas fa-triangle-exclamation text-warning" aria-hidden="true"></i>
+          <span>
+            The server is not responding yet.
+            <button
+              type="button"
+              class="btn btn-link p-0 align-baseline"
+              (click)="serverStatus.retry()"
+            >
+              Try again
+            </button>
+          </span>
+        }
+      }
+    </div>
+
     <!-- Both fields are required; errors appear after the first submit attempt -->
     <form #form="ngForm" (ngSubmit)="logon(form)" novalidate>
       <mdb-form-control class="mb-3">
@@ -38,7 +69,21 @@
       </mdb-form-control>
       <app-field-error for="password" label="Password" [control]="passwordCtrl" />
 
-      <button type="submit" class="btn btn-primary w-100 btn-login mt-3" mdRipple>Log in</button>
+      <button
+        type="submit"
+        class="btn btn-primary w-100 btn-login mt-3"
+        mdRipple
+        [disabled]="signingIn()"
+      >
+        {{ signingIn() ? 'Signing in...' : 'Log in' }}
+      </button>
+
+      <!-- Appears only when the login is taking long, which usually means a cold start -->
+      <p class="slow-login mt-3 mb-0" role="status">
+        @if (slowLogin()) {
+          Still waking up the server, this can take about a minute. Please keep this page open.
+        }
+      </p>
     </form>
   </main>
 </div>
