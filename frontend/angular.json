@@ -27,8 +27,7 @@
               {
                 "glob": "**/*",
                 "input": "src/assets",
-                "output": "assets",
-                "ignore": ["screenshots/**"]
+                "output": "assets"
               }
             ],
             "styles": ["src/styles.scss"],
