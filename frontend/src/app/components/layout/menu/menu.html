@@ -1,4 +1,7 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary position-relative" aria-label="Main navigation">
+<nav
+  class="navbar navbar-expand-lg navbar-dark bg-primary position-relative"
+  aria-label="Main navigation"
+>
   <div class="container-fluid">
     <!-- Logo -->
     <a class="navbar-brand d-flex align-items-center" routerLink="/">
@@ -27,21 +30,56 @@
       <!-- Left links -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/owners" routerLinkActive="active" ariaCurrentWhenActive="page"> Owners </a>
+          <a
+            class="nav-link"
+            routerLink="/admin/owners"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Owners
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/brands" routerLinkActive="active" ariaCurrentWhenActive="page"> Brands </a>
+          <a
+            class="nav-link"
+            routerLink="/admin/brands"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Brands
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/accessories" routerLinkActive="active" ariaCurrentWhenActive="page"> Accessories </a>
+          <a
+            class="nav-link"
+            routerLink="/admin/accessories"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Accessories
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/cars" routerLinkActive="active" ariaCurrentWhenActive="page"> Cars </a>
+          <a
+            class="nav-link"
+            routerLink="/admin/cars"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Cars
+          </a>
         </li>
-        @if (loginService.hasRole("ROLE_ADMIN")) {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page"> Users </a>
-        </li>
+        @if (loginService.hasRole('ROLE_ADMIN')) {
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              routerLink="/admin/users"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+            >
+              Users
+            </a>
+          </li>
         }
       </ul>
 
@@ -51,8 +89,12 @@
         <span class="btn btn-primary me-2 welcome-btn pe-none">
           Welcome, {{ user.username || 'Guest' }}
         </span>
-        <button type="button" class="btn btn-dark px-3 me-2" (click)="changePassword()">Change Password</button>
-        <button type="button" class="btn btn-outline-secondary px-3" (click)="logout()"> Logout </button>
+        <button type="button" class="btn btn-dark px-3 me-2" (click)="changePassword()">
+          Change Password
+        </button>
+        <button type="button" class="btn btn-outline-secondary px-3" (click)="logout()">
+          Logout
+        </button>
       </div>
     </div>
   </div>

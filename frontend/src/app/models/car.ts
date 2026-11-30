@@ -4,8 +4,8 @@ import { Owner } from './owner';
 
 export class Car {
   id?: number;
-  name: string = '';
-  model: string = '';
+  name = '';
+  model = '';
   manufactureYear: number = new Date().getFullYear();
   brand?: Brand;
   accessories: Accessory[] = [];

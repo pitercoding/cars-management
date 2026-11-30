@@ -17,8 +17,9 @@ export const authGuard: CanActivateFn = () => {
   loginService.removeToken();
 
   if (sessionExpired) {
-    Swal.fire('Session expired', 'Please login again', 'warning')
-      .then(() => router.navigate(['/login']));
+    Swal.fire('Session expired', 'Please login again', 'warning').then(() =>
+      router.navigate(['/login']),
+    );
   } else {
     router.navigate(['/login']);
   }

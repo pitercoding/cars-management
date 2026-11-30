@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, throwError } from 'rxjs';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { BrandsList } from './brands-list';
 import { Brand } from '../../../models/brand';
 import { BrandService } from '../../../services/brand.service';
@@ -28,7 +28,7 @@ describe('BrandsList states', () => {
       providers: [{ provide: BrandService, useValue: brandServiceSpy }],
     });
 
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
   });
 
   it('shows a loading indicator while the brands are being fetched', () => {
@@ -65,7 +65,7 @@ describe('BrandsList states', () => {
 
   it('stops loading and reports the error when the request fails', () => {
     brandServiceSpy.getAllBrands.and.returnValue(
-      throwError(() => ({ error: { message: 'Server is down' } }))
+      throwError(() => ({ error: { message: 'Server is down' } })),
     );
 
     create();
@@ -81,7 +81,7 @@ describe('BrandsList states', () => {
     fixture.detectChanges();
 
     const labels = Array.from(fixture.nativeElement.querySelectorAll('tbody button')).map((b) =>
-      (b as HTMLElement).getAttribute('aria-label')
+      (b as HTMLElement).getAttribute('aria-label'),
     );
     expect(labels).toEqual(['Edit brand Toyota', 'Delete brand Toyota']);
   });

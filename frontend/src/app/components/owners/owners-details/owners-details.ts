@@ -1,4 +1,11 @@
-import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { Owner } from '../../../models/owner';
@@ -42,8 +49,8 @@ export class OwnersDetails {
         this.return.emit();
       },
       error: (err) => {
-      const msg = err.error?.message || 'Failed to save this owner.';
-      Swal.fire('Error', msg, 'error');
+        const msg = err.error?.message || 'Failed to save this owner.';
+        Swal.fire('Error', msg, 'error');
       },
     });
   }
@@ -56,7 +63,7 @@ export class OwnersDetails {
       },
       error: (err) => {
         const msg = err.error?.message || 'Failed to update this owner.';
-      Swal.fire('Error', msg, 'error');
+        Swal.fire('Error', msg, 'error');
       },
     });
   }

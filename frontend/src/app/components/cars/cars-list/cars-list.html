@@ -15,7 +15,9 @@
 
           <div class="table-responsive">
             <table class="table table-striped">
-              <caption class="visually-hidden">Cars</caption>
+              <caption class="visually-hidden">
+                Cars
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">ID</th>
@@ -28,77 +30,95 @@
               </thead>
               <tbody>
                 @for (car of list; track car.id) {
-                <tr>
-                  <td>{{ car.id }}</td>
-                  <td>{{ car.name }}</td>
-                  <td>{{ car.model }}</td>
-                  <td>{{ car.manufactureYear }}</td>
-                  <td>{{ car.brand?.name }}</td>
-                  <!-- ACTIONS -->
-                  <td class="actions-cell">
-                    <!-- DETAILS -->
-                    <button
-                      type="button"
-                      class="btn btn-outline-info btn-sm btn-details"
-                      mdRipple
-                      title="Details"
-                      [attr.aria-label]="(expandedCarId === car.id ? 'Hide details of car ' : 'Show details of car ') + car.name"
-                      [attr.aria-expanded]="expandedCarId === car.id"
-                      [class.open]="expandedCarId === car.id"
-                      (click)="toggleDetails(car)"
-                    >
-                      <i
-                        aria-hidden="true"
-                        class="fas"
-                        [class.fa-eye]="expandedCarId !== car.id"
-                        [class.fa-eye-slash]="expandedCarId === car.id"
-                      ></i>
-                    </button>
-                    <!-- EDIT -->
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-sm"
-                      mdRipple
-                      title="Edit" [attr.aria-label]="'Edit car ' + car.name"
-                      (click)="edit(car)"
-                    >
-                      <i class="fas fa-edit" aria-hidden="true"></i>
-                    </button>
-                  </td>
-                </tr>
-                <!-- DETAILS (ACCORDION STYLE) -->
-                @if (expandedCarId === car.id) {
-                <tr class="bg-light">
-                  <td colspan="6">
-                    <!-- OWNER -->
-                    <strong>Owner</strong><br />
-                    @if (car.owner) {
-                    {{ car.owner.fullName }}
-                    <small class="text-muted"> — DL: {{ car.owner.driversLicense }} </small>
-                    } @else {
-                    <span class="text-muted">Unassigned</span>
-                    }
-                    <hr />
-                    <!-- ACCESSORIES -->
-                    <strong>Accessories</strong>
-                    <ul class="mb-0">
-                      @if (car.accessories.length) { @for (acc of car.accessories; track acc.id) {
-                      <li>{{ acc.name }}</li>
-                      } } @else {
-                      <li class="text-muted">No accessories</li>
-                      }
-                    </ul>
-                    <hr />
-                    <!-- DELETE -->
-                    <div class="d-flex justify-content-end gap-2">
-                      <button class="btn btn-danger btn-sm" mdRipple (click)="confirmDelete(car)">
-                        Delete Car
+                  <tr>
+                    <td>{{ car.id }}</td>
+                    <td>{{ car.name }}</td>
+                    <td>{{ car.model }}</td>
+                    <td>{{ car.manufactureYear }}</td>
+                    <td>{{ car.brand?.name }}</td>
+                    <!-- ACTIONS -->
+                    <td class="actions-cell">
+                      <!-- DETAILS -->
+                      <button
+                        type="button"
+                        class="btn btn-outline-info btn-sm btn-details"
+                        mdRipple
+                        title="Details"
+                        [attr.aria-label]="
+                          (expandedCarId === car.id
+                            ? 'Hide details of car '
+                            : 'Show details of car ') + car.name
+                        "
+                        [attr.aria-expanded]="expandedCarId === car.id"
+                        [class.open]="expandedCarId === car.id"
+                        (click)="toggleDetails(car)"
+                      >
+                        <i
+                          aria-hidden="true"
+                          class="fas"
+                          [class.fa-eye]="expandedCarId !== car.id"
+                          [class.fa-eye-slash]="expandedCarId === car.id"
+                        ></i>
                       </button>
-                    </div>
-                  </td>
-                </tr>
-                } }
-                <tr appTableState [loading]="loading" [empty]="!list.length" [colspan]="6" emptyMessage="No cars registered yet."></tr>
+                      <!-- EDIT -->
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        mdRipple
+                        title="Edit"
+                        [attr.aria-label]="'Edit car ' + car.name"
+                        (click)="edit(car)"
+                      >
+                        <i class="fas fa-edit" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <!-- DETAILS (ACCORDION STYLE) -->
+                  @if (expandedCarId === car.id) {
+                    <tr class="bg-light">
+                      <td colspan="6">
+                        <!-- OWNER -->
+                        <strong>Owner</strong><br />
+                        @if (car.owner) {
+                          {{ car.owner.fullName }}
+                          <small class="text-muted"> — DL: {{ car.owner.driversLicense }} </small>
+                        } @else {
+                          <span class="text-muted">Unassigned</span>
+                        }
+                        <hr />
+                        <!-- ACCESSORIES -->
+                        <strong>Accessories</strong>
+                        <ul class="mb-0">
+                          @if (car.accessories.length) {
+                            @for (acc of car.accessories; track acc.id) {
+                              <li>{{ acc.name }}</li>
+                            }
+                          } @else {
+                            <li class="text-muted">No accessories</li>
+                          }
+                        </ul>
+                        <hr />
+                        <!-- DELETE -->
+                        <div class="d-flex justify-content-end gap-2">
+                          <button
+                            class="btn btn-danger btn-sm"
+                            mdRipple
+                            (click)="confirmDelete(car)"
+                          >
+                            Delete Car
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+                <tr
+                  appTableState
+                  [loading]="loading"
+                  [empty]="!list.length"
+                  [colspan]="6"
+                  emptyMessage="No cars registered yet."
+                ></tr>
               </tbody>
             </table>
           </div>
@@ -112,7 +132,12 @@
 <ng-template #modalCarsList>
   <div role="dialog" aria-modal="true" aria-label="Car form">
     <div class="modal-header">
-      <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="modalRef.close()"
+      ></button>
     </div>
     <div class="modal-body">
       <app-cars-details [car]="carEdit" (return)="returnDetails($event)"></app-cars-details>

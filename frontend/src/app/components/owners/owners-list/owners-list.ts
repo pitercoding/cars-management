@@ -20,7 +20,7 @@ import { TableState } from '../../../shared/table-state/table-state';
     TableState,
     MdbFormsModule,
     MdbValidationModule,
-    OwnersDetails
+    OwnersDetails,
   ],
   templateUrl: './owners-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -31,8 +31,8 @@ export class OwnersList {
   loading = true;
   ownerEdit!: Owner;
 
-  @ViewChild('modalOwnersList') modalOwnersList!: TemplateRef<any>;
-  modalRef!: MdbModalRef<any>;
+  @ViewChild('modalOwnersList') modalOwnersList!: TemplateRef<unknown>;
+  modalRef!: MdbModalRef<unknown>;
 
   private modalService = inject(MdbModalService);
   private ownerService = inject(OwnerService);

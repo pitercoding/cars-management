@@ -1,4 +1,3 @@
-
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
@@ -19,8 +18,8 @@ import { TableState } from '../../../shared/table-state/table-state';
     TableState,
     MdbFormsModule,
     MdbValidationModule,
-    AccessoriesDetails
-],
+    AccessoriesDetails,
+  ],
   templateUrl: './accessories-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './accessories-list.scss',
@@ -30,8 +29,8 @@ export class AccessoriesList {
   loading = true;
   accessoryEdit!: Accessory;
 
-  @ViewChild('modalAccessoriesList') modalAccessoriesList!: TemplateRef<any>;
-  modalRef!: MdbModalRef<any>;
+  @ViewChild('modalAccessoriesList') modalAccessoriesList!: TemplateRef<unknown>;
+  modalRef!: MdbModalRef<unknown>;
 
   private modalService = inject(MdbModalService);
   private accessoryService = inject(AccessoryService);

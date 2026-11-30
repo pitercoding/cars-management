@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 })
 export class BrandService {
   private http = inject(HttpClient);
-  private apiUrl = environment.SERVER + "/api/brands";
+  private apiUrl = environment.SERVER + '/api/brands';
 
   getAllBrands(): Observable<Brand[]> {
     return this.http.get<Brand[]>(`${this.apiUrl}`);

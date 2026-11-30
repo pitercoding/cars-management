@@ -1,4 +1,3 @@
-
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
@@ -21,8 +20,8 @@ import { Router } from '@angular/router';
     TableState,
     MdbFormsModule,
     MdbValidationModule,
-    UsersDetails
-],
+    UsersDetails,
+  ],
   templateUrl: './users-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./users-list.scss'],
@@ -32,8 +31,8 @@ export class UsersList {
   loading = true;
   userEdit!: User;
 
-  @ViewChild('modalUsersList') modalUsersList!: TemplateRef<any>;
-  modalRef!: MdbModalRef<any>;
+  @ViewChild('modalUsersList') modalUsersList!: TemplateRef<unknown>;
+  modalRef!: MdbModalRef<unknown>;
 
   private modalService = inject(MdbModalService);
   private userService = inject(UserService);
@@ -42,11 +41,9 @@ export class UsersList {
 
   constructor() {
     if (!this.loginService.hasRole('ROLE_ADMIN')) {
-      Swal.fire(
-        'Access Denied',
-        'You do not have permission to access this page.',
-        'warning'
-      ).then(() => this.router.navigate(['/admin/cars']));
+      Swal.fire('Access Denied', 'You do not have permission to access this page.', 'warning').then(
+        () => this.router.navigate(['/admin/cars']),
+      );
       return;
     }
 

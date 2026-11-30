@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { BrandsDetails } from './brands-details';
 import { Brand } from '../../../models/brand';
 import { BrandService } from '../../../services/brand.service';
@@ -37,7 +37,7 @@ describe('BrandsDetails form', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: BrandService, useValue: brandServiceSpy }],
     });
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
 
     fixture = TestBed.createComponent(BrandsDetails);
     await settle();
@@ -48,7 +48,9 @@ describe('BrandsDetails form', () => {
 
     expect(brandServiceSpy.postBrand).not.toHaveBeenCalled();
     expect(el('#brandName-error')?.textContent).toContain('Name is required.');
-    expect(el('#brandTaxId-error')?.textContent).toContain('Tax Identification Number is required.');
+    expect(el('#brandTaxId-error')?.textContent).toContain(
+      'Tax Identification Number is required.',
+    );
   });
 
   it('moves the focus to the first invalid field', async () => {
@@ -68,7 +70,7 @@ describe('BrandsDetails form', () => {
 
     expect(brandServiceSpy.postBrand).toHaveBeenCalledTimes(1);
     expect(brandServiceSpy.postBrand.calls.mostRecent().args[0]).toEqual(
-      jasmine.objectContaining({ name: 'Toyota', taxIdentificationNumber: 'TAX-1' })
+      jasmine.objectContaining({ name: 'Toyota', taxIdentificationNumber: 'TAX-1' }),
     );
     expect(el('#brandName-error')).toBeNull();
   });

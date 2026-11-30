@@ -1,0 +1,6 @@
+# Generated or third-party files
+dist
+.angular
+coverage
+node_modules
+package-lock.json

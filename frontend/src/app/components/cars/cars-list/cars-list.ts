@@ -21,8 +21,8 @@ import { CarService } from '../../../services/car.service';
     TableState,
     MdbFormsModule,
     MdbValidationModule,
-    CarsDetails
-],
+    CarsDetails,
+  ],
   templateUrl: './cars-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cars-list.scss'],
@@ -33,8 +33,8 @@ export class CarsList {
   carEdit: Car = new Car();
   expandedCarId: number | null = null;
 
-  @ViewChild('modalCarsList') modalCarsList!: TemplateRef<any>;
-  modalRef!: MdbModalRef<any>;
+  @ViewChild('modalCarsList') modalCarsList!: TemplateRef<unknown>;
+  modalRef!: MdbModalRef<unknown>;
 
   private modalService = inject(MdbModalService);
   private carService = inject(CarService);
@@ -100,7 +100,7 @@ export class CarsList {
   // DETAILS (ACCORDION)
   // ======================
   toggleDetails(car: Car): void {
-    this.expandedCarId = this.expandedCarId === car.id ? null : car.id ?? null;
+    this.expandedCarId = this.expandedCarId === car.id ? null : (car.id ?? null);
   }
 
   // ======================
@@ -128,7 +128,6 @@ export class CarsList {
       confirmButtonText: 'Delete',
       cancelButtonText: 'Cancel',
       didOpen: () => {
-
         const confirmButton = Swal.getConfirmButton();
 
         if (hasOwner || hasAccessories) {

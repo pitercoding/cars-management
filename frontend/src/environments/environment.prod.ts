@@ -1,3 +1,3 @@
 export const environment = {
-  SERVER: "https://cars-management-co0d.onrender.com"
+  SERVER: 'https://cars-management-co0d.onrender.com',
 };

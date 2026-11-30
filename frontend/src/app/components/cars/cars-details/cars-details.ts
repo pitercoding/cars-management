@@ -9,7 +9,7 @@ import {
   OnChanges,
   SimpleChanges,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { FieldError } from '../../../shared/forms/field-error';
@@ -94,8 +94,8 @@ export class CarsDetails implements OnInit, OnChanges {
         this.accessories = list.sort((a, b) => a.id! - b.id!);
 
         if (this.car.accessories && this.car.accessories.length) {
-          this.car.accessories = this.car.accessories.map(
-            (acc) => this.accessories.find((a) => a.id === acc.id)!
+          this.car.accessories = this.car.accessories.map((acc) =>
+            this.accessories.find((a) => a.id === acc.id)!,
           );
         }
       },
