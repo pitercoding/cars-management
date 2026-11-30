@@ -128,3 +128,18 @@ button.open {
 .swal2-container {
   z-index: 9999 !important;
 }
+
+
+/* =========================
+   INVALID FIELDS
+========================= */
+
+/* MDB draws the outline of a field with the .form-notch elements, which ignore
+   Bootstrap's .is-invalid. This gives invalid fields the same red outline. */
+.form-outline .form-control.is-invalid ~ .form-notch div {
+  border-color: #dc4c64 !important;
+}
+
+.form-outline .form-control.is-invalid ~ .form-label {
+  color: #dc4c64;
+}

@@ -1,4 +1,4 @@
-<br>
+<br />
 <div class="container">
   <div class="row">
 
@@ -8,30 +8,29 @@
           <h3>{{ accessory.id ? 'Edit Accessory' : 'New Accessory' }}</h3>
           <br>
 
-          <!-- Accessory Name -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="accessoryName"
-              class="form-control"
-              [(ngModel)]="accessory.name"
-            />
-            <label mdbLabel class="form-label" for="accessoryName">
-              Name
-            </label>
-          </mdb-form-control>
+          <form #form="ngForm" (ngSubmit)="saveAccessory(form)" novalidate>
+            <!-- Accessory Name -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="accessoryName"
+                name="name"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #nameCtrl="ngModel"
+                [(ngModel)]="accessory.name"
+              />
+              <label mdbLabel class="form-label" for="accessoryName">Name</label>
+            </mdb-form-control>
+            <app-field-error for="accessoryName" label="Name" [control]="nameCtrl" />
 
-          <br />
+            <br />
 
-          <button
-            type="button"
-            class="btn btn-primary btn-rounded"
-            mdRipple
-            (click)="saveAccessory()"
-          >
-            Save
-          </button>
+            <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
+          </form>
 
         </div>
       </div>
@@ -39,4 +38,3 @@
 
   </div>
 </div>
-

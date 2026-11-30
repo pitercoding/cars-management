@@ -7,62 +7,96 @@
           <h3>{{ user.id ? 'Edit User' : 'New User' }}</h3>
           <br />
 
-          <!-- User Name -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="userfullName"
-              class="form-control"
-              [(ngModel)]="user.fullName"
-            />
-            <label mdbLabel class="form-label" for="userfullName"> Full Name </label>
-          </mdb-form-control>
+          <form #form="ngForm" (ngSubmit)="saveUser(form)" novalidate>
+            <!-- Full name -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="userfullName"
+                name="fullName"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #fullNameCtrl="ngModel"
+                [(ngModel)]="user.fullName"
+              />
+              <label mdbLabel class="form-label" for="userfullName">Full Name</label>
+            </mdb-form-control>
+            <app-field-error for="userfullName" label="Full Name" [control]="fullNameCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Username -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="userUsername"
-              class="form-control"
-              [(ngModel)]="user.username"
-            />
-            <label mdbLabel class="form-label" for="userUsername"> Username </label>
-          </mdb-form-control>
+            <!-- Username -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="userUsername"
+                name="username"
+                class="form-control"
+                autocomplete="off"
+                required
+                maxlength="255"
+                appValidation
+                #usernameCtrl="ngModel"
+                [(ngModel)]="user.username"
+              />
+              <label mdbLabel class="form-label" for="userUsername">Username</label>
+            </mdb-form-control>
+            <app-field-error for="userUsername" label="Username" [control]="usernameCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Password-->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="password"
-              id="userPassword"
-              class="form-control"
-              [(ngModel)]="user.password"
-            />
-            <label mdbLabel class="form-label" for="userPassword"> Password </label>
-          </mdb-form-control>
+            <!-- Password: required for a new user, optional when editing -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="password"
+                id="userPassword"
+                name="password"
+                class="form-control"
+                autocomplete="new-password"
+                [required]="!user.id"
+                minlength="4"
+                maxlength="72"
+                appValidation
+                #passwordCtrl="ngModel"
+                [(ngModel)]="user.password"
+              />
+              <label mdbLabel class="form-label" for="userPassword">Password</label>
+            </mdb-form-control>
+            @if (user.id) {
+              <div class="form-text">Leave blank to keep the current password.</div>
+            }
+            <app-field-error for="userPassword" label="Password" [control]="passwordCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Role -->
-          <mdb-form-control>
-            <select mdbInput class="form-control" [(ngModel)]="user.role" id="userRole">
-              <option value="ROLE_STANDARD_USER">Standard User</option>
-              <option value="ROLE_ADMIN">Admin</option>
-            </select>
-            <label mdbLabel class="form-label" for="userRole"> Role </label>
-          </mdb-form-control>
+            <!-- Role -->
+            <mdb-form-control>
+              <select
+                mdbInput
+                class="form-control"
+                id="userRole"
+                name="role"
+                required
+                appValidation
+                #roleCtrl="ngModel"
+                [(ngModel)]="user.role"
+              >
+                <option value="ROLE_STANDARD_USER">Standard User</option>
+                <option value="ROLE_ADMIN">Admin</option>
+              </select>
+              <label mdbLabel class="form-label" for="userRole">Role</label>
+            </mdb-form-control>
+            <app-field-error for="userRole" label="Role" [control]="roleCtrl" />
 
-          <br />
+            <br />
 
-          <button type="button" class="btn btn-primary btn-rounded" mdRipple (click)="saveUser()">
-            Save
-          </button>
+            <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
+          </form>
         </div>
       </div>
     </div>

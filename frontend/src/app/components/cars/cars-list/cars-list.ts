@@ -1,6 +1,7 @@
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import Swal from 'sweetalert2';
+import { TableState } from '../../../shared/table-state/table-state';
 
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
 import { MdbRippleModule } from 'mdb-angular-ui-kit/ripple';
@@ -17,6 +18,7 @@ import { CarService } from '../../../services/car.service';
   imports: [
     MdbRippleModule,
     MdbModalModule,
+    TableState,
     MdbFormsModule,
     MdbValidationModule,
     CarsDetails
@@ -27,6 +29,7 @@ import { CarService } from '../../../services/car.service';
 })
 export class CarsList {
   list: Car[] = [];
+  loading = true;
   carEdit: Car = new Car();
   expandedCarId: number | null = null;
 
@@ -44,9 +47,14 @@ export class CarsList {
   // LOAD
   // ======================
   getAllCars(): void {
+    this.loading = true;
     this.carService.getAllCars().subscribe({
-      next: (cars) => (this.list = cars),
+      next: (cars) => {
+        this.list = cars;
+        this.loading = false;
+      },
       error: (err) => {
+        this.loading = false;
         const msg = err.error?.message || 'Failed to retrieve the car list.';
         Swal.fire('Error', msg, 'error');
       },

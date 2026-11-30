@@ -8,6 +8,7 @@ import { AccessoriesDetails } from '../accessories-details/accessories-details';
 import { Accessory } from '../../../models/accessory';
 import { AccessoryService } from '../../../services/accessory.service';
 import Swal from 'sweetalert2';
+import { TableState } from '../../../shared/table-state/table-state';
 
 @Component({
   selector: 'app-accessories-list',
@@ -15,6 +16,7 @@ import Swal from 'sweetalert2';
   imports: [
     MdbRippleModule,
     MdbModalModule,
+    TableState,
     MdbFormsModule,
     MdbValidationModule,
     AccessoriesDetails
@@ -25,6 +27,7 @@ import Swal from 'sweetalert2';
 })
 export class AccessoriesList {
   list: Accessory[] = [];
+  loading = true;
   accessoryEdit!: Accessory;
 
   @ViewChild('modalAccessoriesList') modalAccessoriesList!: TemplateRef<any>;
@@ -38,11 +41,14 @@ export class AccessoriesList {
   }
 
   getAllAccessories(): void {
+    this.loading = true;
     this.accessoryService.getAllAccessories().subscribe({
       next: (accessories) => {
         this.list = accessories.sort((a, b) => a.id! - b.id!);
+        this.loading = false;
       },
       error: (err) => {
+        this.loading = false;
         const msg = err.error?.message || 'Failed to retrieve the accessory list';
         Swal.fire('Error', msg, 'error');
       },

@@ -1,4 +1,4 @@
-<br>
+<br />
 <div class="container">
   <div class="row">
 
@@ -8,46 +8,49 @@
           <h3>{{ brand.id ? 'Edit Brand' : 'New Brand' }}</h3>
           <br>
 
-          <!-- Brand Name -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="brandName"
-              class="form-control"
-              [(ngModel)]="brand.name"
-            />
-            <label mdbLabel class="form-label" for="brandName">
-              Name
-            </label>
-          </mdb-form-control>
+          <form #form="ngForm" (ngSubmit)="saveBrand(form)" novalidate>
+            <!-- Brand Name -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="brandName"
+                name="name"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #nameCtrl="ngModel"
+                [(ngModel)]="brand.name"
+              />
+              <label mdbLabel class="form-label" for="brandName">Name</label>
+            </mdb-form-control>
+            <app-field-error for="brandName" label="Name" [control]="nameCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Tax Identification Number -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="brandTaxId"
-              class="form-control"
-              [(ngModel)]="brand.taxIdentificationNumber"
-            />
-            <label mdbLabel class="form-label" for="brandTaxId">
-              Tax Identification Number
-            </label>
-          </mdb-form-control>
+            <!-- Tax Identification Number -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="brandTaxId"
+                name="taxIdentificationNumber"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #taxIdCtrl="ngModel"
+                [(ngModel)]="brand.taxIdentificationNumber"
+              />
+              <label mdbLabel class="form-label" for="brandTaxId">Tax Identification Number</label>
+            </mdb-form-control>
+            <app-field-error for="brandTaxId" label="Tax Identification Number" [control]="taxIdCtrl" />
 
-          <br />
+            <br />
 
-          <button
-            type="button"
-            class="btn btn-primary btn-rounded"
-            mdRipple
-            (click)="saveBrand()"
-          >
-            Save
-          </button>
+            <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
+          </form>
 
         </div>
       </div>
@@ -55,4 +58,3 @@
 
   </div>
 </div>
-

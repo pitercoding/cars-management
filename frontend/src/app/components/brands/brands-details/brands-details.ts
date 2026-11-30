@@ -1,15 +1,18 @@
 import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import Swal from 'sweetalert2';
 
 import { Brand } from '../../../models/brand';
 import { BrandService } from '../../../services/brand.service';
+import { FieldError } from '../../../shared/forms/field-error';
+import { focusFirstInvalid } from '../../../shared/forms/focus-first-invalid';
+import { ValidationDirective } from '../../../shared/forms/validation.directive';
 
 @Component({
   selector: 'app-brands-details',
   standalone: true,
-  imports: [MdbFormsModule, FormsModule],
+  imports: [MdbFormsModule, FormsModule, FieldError, ValidationDirective],
   templateUrl: './brands-details.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './brands-details.scss',
@@ -20,7 +23,12 @@ export class BrandsDetails {
 
   private brandService = inject(BrandService);
 
-  saveBrand(): void {
+  saveBrand(form: NgForm): void {
+    if (form.invalid) {
+      focusFirstInvalid();
+      return;
+    }
+
     if (this.brand.id) {
       this.update();
     } else {

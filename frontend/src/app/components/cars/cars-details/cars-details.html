@@ -7,25 +7,44 @@
           <h3>{{ car.id ? 'Edit Car' : 'New Car' }}</h3>
           <br />
 
-          <!-- Car Name -->
-          <mdb-form-control>
-            <input mdbInput type="text" id="carName" class="form-control" [(ngModel)]="car.name" />
-            <label mdbLabel class="form-label" for="carName">Name</label>
-          </mdb-form-control>
+          <form #form="ngForm" (ngSubmit)="saveCar(form)" novalidate>
+            <!-- Car Name -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="carName"
+                name="name"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #nameCtrl="ngModel"
+                [(ngModel)]="car.name"
+              />
+              <label mdbLabel class="form-label" for="carName">Name</label>
+            </mdb-form-control>
+            <app-field-error for="carName" label="Name" [control]="nameCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Model -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="carModel"
-              class="form-control"
-              [(ngModel)]="car.model"
+            <!-- Model -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="carModel"
+                name="model"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #modelCtrl="ngModel"
+                [(ngModel)]="car.model"
               />
               <label mdbLabel class="form-label" for="carModel">Model</label>
             </mdb-form-control>
+            <app-field-error for="carModel" label="Model" [control]="modelCtrl" />
 
             <br />
 
@@ -35,86 +54,99 @@
                 mdbInput
                 type="number"
                 id="manufactureYear"
+                name="manufactureYear"
                 class="form-control"
-                [(ngModel)]="car.manufactureYear"
+                required
                 [min]="minYear"
                 [max]="currentYear"
-                />
-                <label mdbLabel class="form-label" for="manufactureYear"
-                  >Manufacture Year ({{ minYear }} - {{ currentYear }})</label
-                  >
-                </mdb-form-control>
+                appValidation
+                #yearCtrl="ngModel"
+                [(ngModel)]="car.manufactureYear"
+              />
+              <label mdbLabel class="form-label" for="manufactureYear"
+                >Manufacture Year ({{ minYear }} - {{ currentYear }})</label
+              >
+            </mdb-form-control>
+            <app-field-error for="manufactureYear" label="Manufacture Year" [control]="yearCtrl" />
 
-                <br />
+            <br />
 
-                <!-- Brand -->
-                <mdb-form-control>
-                  <select
-                    mdbInput
-                    id="brand"
-                    class="form-control"
-                    [(ngModel)]="car.brand"
-                    [compareWith]="compareBrand"
-                    >
-                    <option [ngValue]="null">Select a Brand</option>
-                    @for (b of brands; track b) {
-                      <option [ngValue]="b">{{ b.name }}</option>
-                    }
-                  </select>
-                  <label mdbLabel class="form-label" for="brand">Brand</label>
-                </mdb-form-control>
+            <!-- Brand -->
+            <mdb-form-control>
+              <select
+                mdbInput
+                id="brand"
+                name="brand"
+                class="form-control"
+                required
+                appValidation
+                #brandCtrl="ngModel"
+                [(ngModel)]="car.brand"
+                [compareWith]="compareBrand"
+              >
+                <option [ngValue]="null">Select a Brand</option>
+                @for (b of brands; track b) {
+                  <option [ngValue]="b">{{ b.name }}</option>
+                }
+              </select>
+              <label mdbLabel class="form-label" for="brand">Brand</label>
+            </mdb-form-control>
+            <app-field-error for="brand" label="Brand" [control]="brandCtrl" />
 
-                <br />
+            <br />
 
-                <!-- Accessories with Checkboxes -->
-                <div class="accessories-section">
-                  <p class="form-label active">Accessories</p>
-                  <div class="d-flex flex-wrap">
-                    @for (a of accessories; track a) {
-                      <div class="form-check form-check-inline me-3 mb-2">
-                        <input
-                          class="form-check-input"
-                          type="checkbox"
-                          [id]="'accessory-' + a.id"
-                          [checked]="isSelected(a)"
-                          (change)="onAccessoryChange(a, $event)"
-                          />
-                          <label class="form-check-label" [for]="'accessory-' + a.id">
-                            {{ a.name }}
-                          </label>
-                        </div>
-                      }
-                    </div>
+            <!-- Accessories with Checkboxes -->
+            <fieldset class="accessories-section">
+              <legend class="form-label active fs-6">Accessories</legend>
+              <div class="d-flex flex-wrap">
+                @for (a of accessories; track a) {
+                  <div class="form-check form-check-inline me-3 mb-2">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [id]="'accessory-' + a.id"
+                      [checked]="isSelected(a)"
+                      (change)="onAccessoryChange(a, $event)"
+                    />
+                    <label class="form-check-label" [for]="'accessory-' + a.id">
+                      {{ a.name }}
+                    </label>
                   </div>
-
-                  <br />
-
-                  <!-- Owner -->
-                  <mdb-form-control>
-                    <select
-                      mdbInput
-                      class="form-control"
-                      [(ngModel)]="car.owner"
-                      [compareWith]="compareOwner"
-                      >
-                      <option [ngValue]="null">Unassigned</option>
-
-                      @for (owner of owners; track owner.id) {
-                        <option [ngValue]="owner">
-                          {{ owner.fullName }} — DL: {{ owner.driversLicense }}
-                        </option>
-                      }
-                    </select>
-                    <label mdbLabel class="form-label">Owner</label>
-                  </mdb-form-control>
-
-                  <br />
-
-                  <button type="button" class="btn btn-primary btn-rounded" mdRipple (click)="saveCar()">
-                    Save
-                  </button>
-                </div>
+                } @empty {
+                  <span class="text-muted">No accessories registered yet.</span>
+                }
               </div>
-            </div>
-          </div>
+            </fieldset>
+
+            <br />
+
+            <!-- Owner -->
+            <mdb-form-control>
+              <select
+                mdbInput
+                id="carOwner"
+                name="owner"
+                class="form-control"
+                [(ngModel)]="car.owner"
+                [compareWith]="compareOwner"
+              >
+                <option [ngValue]="null">Unassigned</option>
+
+                @for (owner of owners; track owner.id) {
+                  <option [ngValue]="owner">
+                    {{ owner.fullName }} — DL: {{ owner.driversLicense }}
+                  </option>
+                }
+              </select>
+              <label mdbLabel class="form-label" for="carOwner">Owner</label>
+            </mdb-form-control>
+
+            <br />
+
+            <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
+          </form>
         </div>
+      </div>
+    </div>
+  </div>
+</div>

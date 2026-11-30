@@ -1,4 +1,4 @@
-<br>
+<br />
 <div class="container">
   <div class="row">
 
@@ -8,62 +8,68 @@
           <h3>{{ owner.id ? 'Edit Owner' : 'New Owner' }}</h3>
           <br>
 
-          <!-- Owner Name -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="ownerName"
-              class="form-control"
-              [(ngModel)]="owner.fullName"
-            />
-            <label mdbLabel class="form-label" for="ownerName">
-              Full Name
-            </label>
-          </mdb-form-control>
+          <form #form="ngForm" (ngSubmit)="saveOwner(form)" novalidate>
+            <!-- Owner Name -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="ownerName"
+                name="fullName"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #nameCtrl="ngModel"
+                [(ngModel)]="owner.fullName"
+              />
+              <label mdbLabel class="form-label" for="ownerName">Full Name</label>
+            </mdb-form-control>
+            <app-field-error for="ownerName" label="Full Name" [control]="nameCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Date of Birth -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="date"
-              id="ownerDateOfBirth"
-              class="form-control"
-              [(ngModel)]="owner.dateOfBirth"
-            />
-            <label mdbLabel class="form-label" for="ownerDateOfBirth">
-              Date of Birth
-            </label>
-          </mdb-form-control>
+            <!-- Date of Birth -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="date"
+                id="ownerDateOfBirth"
+                name="dateOfBirth"
+                class="form-control"
+                required
+                appValidation
+                #birthCtrl="ngModel"
+                [(ngModel)]="owner.dateOfBirth"
+              />
+              <label mdbLabel class="form-label" for="ownerDateOfBirth">Date of Birth</label>
+            </mdb-form-control>
+            <app-field-error for="ownerDateOfBirth" label="Date of Birth" [control]="birthCtrl" />
 
-          <br />
+            <br />
 
-          <!-- Driver's License -->
-          <mdb-form-control>
-            <input
-              mdbInput
-              type="text"
-              id="ownerDriversLicense"
-              class="form-control"
-              [(ngModel)]="owner.driversLicense"
-            />
-            <label mdbLabel class="form-label" for="ownerDriversLicense">
-              Driver's License
-            </label>
-          </mdb-form-control>
+            <!-- Driver's License -->
+            <mdb-form-control>
+              <input
+                mdbInput
+                type="text"
+                id="ownerDriversLicense"
+                name="driversLicense"
+                class="form-control"
+                required
+                maxlength="255"
+                appValidation
+                #licenseCtrl="ngModel"
+                [(ngModel)]="owner.driversLicense"
+              />
+              <label mdbLabel class="form-label" for="ownerDriversLicense">Driver's License</label>
+            </mdb-form-control>
+            <app-field-error for="ownerDriversLicense" label="Driver's License" [control]="licenseCtrl" />
 
-          <br />
+            <br />
 
-          <button
-            type="button"
-            class="btn btn-primary btn-rounded"
-            mdRipple
-            (click)="saveOwner()"
-          >
-            Save
-          </button>
+            <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
+          </form>
 
         </div>
       </div>
@@ -71,4 +77,3 @@
 
   </div>
 </div>
-

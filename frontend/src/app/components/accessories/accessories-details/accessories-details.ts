@@ -1,14 +1,17 @@
 import { AccessoryService } from '../../../services/accessory.service';
 import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { Accessory } from '../../../models/accessory';
+import { FieldError } from '../../../shared/forms/field-error';
+import { focusFirstInvalid } from '../../../shared/forms/focus-first-invalid';
+import { ValidationDirective } from '../../../shared/forms/validation.directive';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-accessories-details',
   standalone: true,
-  imports: [MdbFormsModule, FormsModule],
+  imports: [MdbFormsModule, FormsModule, FieldError, ValidationDirective],
   templateUrl: './accessories-details.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './accessories-details.scss',
@@ -19,7 +22,12 @@ export class AccessoriesDetails {
 
   private accessoryService = inject(AccessoryService);
 
-  saveAccessory(): void {
+  saveAccessory(form: NgForm): void {
+    if (form.invalid) {
+      focusFirstInvalid();
+      return;
+    }
+
     if (this.accessory.id) {
       this.update();
     } else {

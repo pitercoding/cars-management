@@ -10,5 +10,12 @@ import { Menu } from '../menu/menu';
   styleUrl: './main-content.scss',
 })
 export class MainContent {
-
+  /**
+   * Skip link: moves the focus to the main area. A plain href="#main-content" would
+   * navigate away because the app uses <base href="/">.
+   */
+  skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
 }

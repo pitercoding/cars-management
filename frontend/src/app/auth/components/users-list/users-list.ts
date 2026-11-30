@@ -8,6 +8,7 @@ import { UsersDetails } from '../users-details/users-details';
 import { User } from '../../user';
 import { UserService } from '../../services/user.service';
 import Swal from 'sweetalert2';
+import { TableState } from '../../../shared/table-state/table-state';
 import { LoginService } from '../../services/login.service';
 import { Router } from '@angular/router';
 
@@ -17,6 +18,7 @@ import { Router } from '@angular/router';
   imports: [
     MdbRippleModule,
     MdbModalModule,
+    TableState,
     MdbFormsModule,
     MdbValidationModule,
     UsersDetails
@@ -27,6 +29,7 @@ import { Router } from '@angular/router';
 })
 export class UsersList {
   list: User[] = [];
+  loading = true;
   userEdit!: User;
 
   @ViewChild('modalUsersList') modalUsersList!: TemplateRef<any>;
@@ -51,9 +54,14 @@ export class UsersList {
   }
 
   getAllUsers(): void {
+    this.loading = true;
     this.userService.getAllUsers().subscribe({
-      next: (users) => (this.list = users),
+      next: (users) => {
+        this.list = users;
+        this.loading = false;
+      },
       error: (err) => {
+        this.loading = false;
         const msg = err.error?.message || 'Failed to retrieve the user list.';
         Swal.fire('Error', msg, 'error');
       },
