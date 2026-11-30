@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, RouterStateSnapshot } from '@angular/router';
-import Swal from 'sweetalert2';
+import { Router } from '@angular/router';
 import { loginGuard } from './login-guard';
 import { LoginService } from '../services/login.service';
 
@@ -9,7 +8,7 @@ describe('loginGuard', () => {
   let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['hasRole']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     TestBed.configureTestingModule({
@@ -18,39 +17,23 @@ describe('loginGuard', () => {
         { provide: Router, useValue: routerSpy },
       ],
     });
-
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
   });
 
-  function runGuard(url: string) {
-    return TestBed.runInInjectionContext(() =>
-      loginGuard({} as any, { url } as RouterStateSnapshot)
-    );
+  function runGuard() {
+    return TestBed.runInInjectionContext(() => loginGuard({} as any, {} as any));
   }
 
-  // Regression test: hasRole('STANDARD_USER') used to be checked instead of
-  // hasRole('ROLE_STANDARD_USER'), which always evaluated to false.
-  it('blocks a standard user (ROLE_STANDARD_USER) from reaching /admin/users', async () => {
-    loginServiceSpy.hasRole.and.callFake((role: string) => role === 'ROLE_STANDARD_USER');
+  it('lets a visitor without a valid session open the login page', () => {
+    loginServiceSpy.isLoggedIn.and.returnValue(false);
 
-    expect(runGuard('/admin/users')).toBeFalse();
-    expect(loginServiceSpy.hasRole).toHaveBeenCalledWith('ROLE_STANDARD_USER');
-    expect(Swal.fire).toHaveBeenCalled();
+    expect(runGuard()).toBeTrue();
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+  });
 
-    await Promise.resolve();
+  it('sends a user who is already logged in to /admin/cars instead of the login page', () => {
+    loginServiceSpy.isLoggedIn.and.returnValue(true);
+
+    expect(runGuard()).toBeFalse();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin/cars']);
-  });
-
-  it('allows a standard user to reach routes other than /admin/users', () => {
-    loginServiceSpy.hasRole.and.returnValue(true);
-
-    expect(runGuard('/admin/cars')).toBeTrue();
-    expect(Swal.fire).not.toHaveBeenCalled();
-  });
-
-  it('allows an admin to reach /admin/users', () => {
-    loginServiceSpy.hasRole.and.returnValue(false);
-
-    expect(runGuard('/admin/users')).toBeTrue();
   });
 });
