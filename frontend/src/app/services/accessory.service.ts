@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 })
 export class AccessoryService {
   private http = inject(HttpClient);
-  private apiUrl = environment.SERVER + "/api/accessories";
+  private apiUrl = environment.SERVER + '/api/accessories';
 
   getAllAccessories(): Observable<Accessory[]> {
     return this.http.get<Accessory[]>(`${this.apiUrl}`);

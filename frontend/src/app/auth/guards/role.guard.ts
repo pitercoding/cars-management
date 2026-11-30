@@ -8,8 +8,9 @@ export const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (!loginService.hasRole('ROLE_ADMIN')) {
-    Swal.fire('Access Denied', 'Admin access only', 'warning')
-      .then(() => router.navigate(['/admin/cars']));
+    Swal.fire('Access Denied', 'Admin access only', 'warning').then(() =>
+      router.navigate(['/admin/cars']),
+    );
     return false;
   }
 

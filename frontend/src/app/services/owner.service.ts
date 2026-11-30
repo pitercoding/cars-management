@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 })
 export class OwnerService {
   private http = inject(HttpClient);
-  private apiUrl = environment.SERVER + "/api/owners";
+  private apiUrl = environment.SERVER + '/api/owners';
 
   getAllOwners(): Observable<Owner[]> {
     return this.http.get<Owner[]>(`${this.apiUrl}`);

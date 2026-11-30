@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { loginGuard } from './login-guard';
 import { LoginService } from '../services/login.service';
 
@@ -20,7 +20,9 @@ describe('loginGuard', () => {
   });
 
   function runGuard() {
-    return TestBed.runInInjectionContext(() => loginGuard({} as any, {} as any));
+    return TestBed.runInInjectionContext(() =>
+      loginGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
   }
 
   it('lets a visitor without a valid session open the login page', () => {

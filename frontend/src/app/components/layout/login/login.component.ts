@@ -47,8 +47,10 @@ export class LoginComponent {
           (err.status === 401
             ? 'Invalid username or password.'
             : err.status === 403
-            ? 'Access denied.'
-            : err.status === 0 ? 'Unable to connect to the server.' : 'An unexpected error occurred.');
+              ? 'Access denied.'
+              : err.status === 0
+                ? 'Unable to connect to the server.'
+                : 'An unexpected error occurred.');
         Swal.fire('Login Error', msg, 'error');
         console.error('[LOGIN] Authentication error:', err);
       },

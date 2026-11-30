@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { adminGuard } from './role.guard';
 import { LoginService } from '../services/login.service';
 
@@ -19,11 +19,13 @@ describe('adminGuard', () => {
       ],
     });
 
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
   });
 
   function runGuard() {
-    return TestBed.runInInjectionContext(() => adminGuard({} as any, {} as any));
+    return TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
   }
 
   // Regression test for the bug where hasRole('ADMIN') was checked instead

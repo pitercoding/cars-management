@@ -59,7 +59,7 @@ describe('LoginService', () => {
   describe('current user and roles', () => {
     it('reads the user data and role from the token', () => {
       service.addToken(
-        fakeToken({ id: 7, username: 'jane', role: 'ROLE_ADMIN', exp: nowInSeconds() + 3600 })
+        fakeToken({ id: 7, username: 'jane', role: 'ROLE_ADMIN', exp: nowInSeconds() + 3600 }),
       );
 
       const user = service.getCurrentUser();

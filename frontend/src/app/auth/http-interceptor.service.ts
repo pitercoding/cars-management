@@ -1,9 +1,9 @@
-import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
-import { inject } from "@angular/core";
-import { Router } from "@angular/router";
-import { catchError, throwError } from "rxjs";
-import Swal from "sweetalert2";
-import { environment } from "../../environments/environment";
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import Swal from 'sweetalert2';
+import { environment } from '../../environments/environment';
 
 const UNREACHABLE_MESSAGE =
   'The server could not be reached or is still starting up. Wait a moment and try again.';
@@ -45,23 +45,27 @@ export const myhttpInterceptor: HttpInterceptorFn = (request, next) => {
       // login screen reports on its own. Session handling only applies to other requests.
       if (!isLoginRequest && err.status === 401) {
         localStorage.removeItem('token');
-        Swal.fire('Unauthorized', 'Please login again', 'warning')
-          .then(() => router.navigate(['/login']));
+        Swal.fire('Unauthorized', 'Please login again', 'warning').then(() =>
+          router.navigate(['/login']),
+        );
       } else if (!isLoginRequest && err.status === 403) {
         Swal.fire('Forbidden', 'You do not have permission', 'warning');
       }
 
       const message = friendlyMessage(err);
       if (message) {
-        return throwError(() => new HttpErrorResponse({
-          error: { message },
-          headers: err.headers,
-          status: err.status,
-          statusText: err.statusText,
-          url: err.url ?? undefined,
-        }));
+        return throwError(
+          () =>
+            new HttpErrorResponse({
+              error: { message },
+              headers: err.headers,
+              status: err.status,
+              statusText: err.statusText,
+              url: err.url ?? undefined,
+            }),
+        );
       }
       return throwError(() => err);
-    })
+    }),
   );
 };

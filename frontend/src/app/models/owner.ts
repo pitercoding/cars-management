@@ -3,5 +3,6 @@ export class Owner {
     public id?: number,
     public fullName?: string,
     public dateOfBirth?: string,
-    public driversLicense?: string) {}
+    public driversLicense?: string,
+  ) {}
 }

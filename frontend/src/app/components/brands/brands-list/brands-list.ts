@@ -21,8 +21,8 @@ import { BrandService } from '../../../services/brand.service';
     TableState,
     MdbFormsModule,
     MdbValidationModule,
-    BrandsDetails
-],
+    BrandsDetails,
+  ],
   templateUrl: './brands-list.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './brands-list.scss',
@@ -32,8 +32,8 @@ export class BrandsList {
   loading = true;
   brandEdit!: Brand;
 
-  @ViewChild('modalBrandsList') modalBrandsList!: TemplateRef<any>;
-  modalRef!: MdbModalRef<any>;
+  @ViewChild('modalBrandsList') modalBrandsList!: TemplateRef<unknown>;
+  modalRef!: MdbModalRef<unknown>;
 
   private modalService = inject(MdbModalService);
   private brandService = inject(BrandService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 /**
  * Status row for tables: shows a spinner while the data loads and a message
@@ -10,9 +10,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * The row is hidden when there is nothing to report, so it never affects the
  * striping of the real rows above it.
  */
+// It only reads signal inputs, so it uses the default OnPush change detection.
 @Component({
+  // A table row cannot contain a custom element, so this component is an attribute selector.
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'tr[appTableState]',
-  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '[hidden]': '!loading() && !empty()' },
   template: `
     @if (loading()) {

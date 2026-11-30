@@ -1,8 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { myhttpInterceptor } from './http-interceptor.service';
 import { environment } from '../../environments/environment';
 
@@ -28,7 +33,7 @@ describe('myhttpInterceptor', () => {
 
     http = TestBed.inject(HttpClient);
     controller = TestBed.inject(HttpTestingController);
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
   });
 
   afterEach(() => {
@@ -36,7 +41,11 @@ describe('myhttpInterceptor', () => {
     localStorage.clear();
   });
 
-  function failWith(url: string, status: number, body: string | object | null = null): HttpErrorResponse {
+  function failWith(
+    url: string,
+    status: number,
+    body: string | object | null = null,
+  ): HttpErrorResponse {
     let captured!: HttpErrorResponse;
     http.get(url).subscribe({ error: (err) => (captured = err) });
     controller.expectOne(url).flush(body, { status, statusText: 'error' });
@@ -115,8 +124,9 @@ describe('myhttpInterceptor', () => {
 
     it('explains gateway errors that appear while the backend wakes up', () => {
       for (const status of [502, 503, 504]) {
-        expect(failWith(apiUrl, status, '<html>Bad gateway</html>').error.message)
-          .toContain('still starting up');
+        expect(failWith(apiUrl, status, '<html>Bad gateway</html>').error.message).toContain(
+          'still starting up',
+        );
       }
     });
 

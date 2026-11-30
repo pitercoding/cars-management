@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import Swal from 'sweetalert2';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { authGuard } from './auth.guard';
 import { LoginService } from '../services/login.service';
 
@@ -9,7 +9,11 @@ describe('authGuard', () => {
   let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'getToken', 'removeToken']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', [
+      'isLoggedIn',
+      'getToken',
+      'removeToken',
+    ]);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     TestBed.configureTestingModule({
@@ -19,11 +23,13 @@ describe('authGuard', () => {
       ],
     });
 
-    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as any));
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
   });
 
   function runGuard() {
-    return TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
+    return TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
   }
 
   it('allows navigation when the user has a valid session', () => {

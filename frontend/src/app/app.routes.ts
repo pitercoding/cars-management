@@ -66,7 +66,7 @@ export const routes: Routes = [
         title: `Accessories - ${APP_NAME}`,
         loadComponent: () =>
           import('./components/accessories/accessories-list/accessories-list').then(
-            (m) => m.AccessoriesList
+            (m) => m.AccessoriesList,
           ),
       },
       {
@@ -74,7 +74,7 @@ export const routes: Routes = [
         title: `New accessory - ${APP_NAME}`,
         loadComponent: () =>
           import('./components/accessories/accessories-details/accessories-details').then(
-            (m) => m.AccessoriesDetails
+            (m) => m.AccessoriesDetails,
           ),
       },
       {
@@ -82,7 +82,7 @@ export const routes: Routes = [
         title: `Edit accessory - ${APP_NAME}`,
         loadComponent: () =>
           import('./components/accessories/accessories-details/accessories-details').then(
-            (m) => m.AccessoriesDetails
+            (m) => m.AccessoriesDetails,
           ),
       },
 

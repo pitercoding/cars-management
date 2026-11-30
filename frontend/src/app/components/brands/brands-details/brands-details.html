@@ -1,12 +1,11 @@
 <br />
 <div class="container">
   <div class="row">
-
     <div class="col-lg-12 tocenter totop">
       <div class="card">
         <div class="card-body">
           <h3>{{ brand.id ? 'Edit Brand' : 'New Brand' }}</h3>
-          <br>
+          <br />
 
           <form #form="ngForm" (ngSubmit)="saveBrand(form)" novalidate>
             <!-- Brand Name -->
@@ -45,16 +44,18 @@
               />
               <label mdbLabel class="form-label" for="brandTaxId">Tax Identification Number</label>
             </mdb-form-control>
-            <app-field-error for="brandTaxId" label="Tax Identification Number" [control]="taxIdCtrl" />
+            <app-field-error
+              for="brandTaxId"
+              label="Tax Identification Number"
+              [control]="taxIdCtrl"
+            />
 
             <br />
 
             <button type="submit" class="btn btn-primary btn-rounded" mdRipple>Save</button>
           </form>
-
         </div>
       </div>
     </div>
-
   </div>
 </div>
