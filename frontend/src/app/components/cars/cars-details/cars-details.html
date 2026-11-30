@@ -63,9 +63,9 @@
                 #yearCtrl="ngModel"
                 [(ngModel)]="car.manufactureYear"
               />
-              <label mdbLabel class="form-label" for="manufactureYear"
-                >Manufacture Year ({{ minYear }} - {{ currentYear }})</label
-              >
+              <!-- The accepted range is reported by the error message, so the label stays short
+                   enough for a phone screen -->
+              <label mdbLabel class="form-label" for="manufactureYear">Manufacture Year</label>
             </mdb-form-control>
             <app-field-error for="manufactureYear" label="Manufacture Year" [control]="yearCtrl" />
 
