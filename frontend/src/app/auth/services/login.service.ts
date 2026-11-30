@@ -6,6 +6,12 @@ import { jwtDecode, JwtPayload } from 'jwt-decode';
 import { Login } from '../login';
 import { environment } from '../../../environments/environment';
 
+interface TokenPayload extends JwtPayload {
+  id?: number;
+  username?: string;
+  role?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -38,20 +44,21 @@ export class LoginService {
     return localStorage.getItem('token');
   }
 
+  /** True only when there is a well-formed token that has not expired yet. */
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    const payload = this.decodeToken();
+    // `exp` is in seconds; a token without it is not accepted
+    return !!payload?.exp && payload.exp * 1000 > Date.now();
   }
 
   getCurrentUser(): User | null {
-    const token = this.getToken();
-    if (!token) return null;
-
-    const decoded = jwtDecode<JwtPayload & any>(token);
+    const payload = this.decodeToken();
+    if (!payload) return null;
 
     return {
-      id: decoded.id,
-      username: decoded.username,
-      role: decoded.role,
+      id: payload.id,
+      username: payload.username,
+      role: payload.role,
     } as User;
   }
 
@@ -62,5 +69,17 @@ export class LoginService {
 
   logout(): void {
     localStorage.removeItem('token');
+  }
+
+  /** Decodes the stored token, returning null when there is none or it is malformed. */
+  private decodeToken(): TokenPayload | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      return jwtDecode<TokenPayload>(token);
+    } catch {
+      return null;
+    }
   }
 }

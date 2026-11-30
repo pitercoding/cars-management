@@ -9,7 +9,7 @@ describe('authGuard', () => {
   let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
-    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn']);
+    loginServiceSpy = jasmine.createSpyObj('LoginService', ['isLoggedIn', 'getToken', 'removeToken']);
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     TestBed.configureTestingModule({
@@ -26,20 +26,32 @@ describe('authGuard', () => {
     return TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
   }
 
-  it('allows navigation when the user is logged in', () => {
+  it('allows navigation when the user has a valid session', () => {
     loginServiceSpy.isLoggedIn.and.returnValue(true);
 
     expect(runGuard()).toBeTrue();
     expect(Swal.fire).not.toHaveBeenCalled();
+    expect(loginServiceSpy.removeToken).not.toHaveBeenCalled();
   });
 
-  it('blocks navigation and redirects to /login when the user is not logged in', async () => {
+  it('warns about an expired session, clears the token and redirects to /login', async () => {
     loginServiceSpy.isLoggedIn.and.returnValue(false);
+    loginServiceSpy.getToken.and.returnValue('an-expired-token');
 
     expect(runGuard()).toBeFalse();
-    expect(Swal.fire).toHaveBeenCalled();
+    expect(loginServiceSpy.removeToken).toHaveBeenCalled();
+    expect(Swal.fire).toHaveBeenCalledWith('Session expired', 'Please login again', 'warning');
 
     await Promise.resolve();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('redirects to /login without any alert when the user never logged in', () => {
+    loginServiceSpy.isLoggedIn.and.returnValue(false);
+    loginServiceSpy.getToken.and.returnValue(null);
+
+    expect(runGuard()).toBeFalse();
+    expect(Swal.fire).not.toHaveBeenCalled();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
   });
 });

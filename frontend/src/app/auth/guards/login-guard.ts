@@ -1,15 +1,14 @@
-import { CanActivateFn, CanActivateChildFn, Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import Swal from 'sweetalert2';
 import { LoginService } from '../services/login.service';
 
-export const loginGuard: CanActivateFn = (route, state) => {
+/** Keeps users who are already logged in away from the login page. */
+export const loginGuard: CanActivateFn = () => {
   const loginService = inject(LoginService);
   const router = inject(Router);
 
-  if (loginService.hasRole('ROLE_STANDARD_USER') && state.url === '/admin/users') {
-    Swal.fire('Access Denied', 'You do not have permission to access this route.', 'warning')
-      .then(() => router.navigate(['/admin/cars']));
+  if (loginService.isLoggedIn()) {
+    router.navigate(['/admin/cars']);
     return false;
   }
   return true;
