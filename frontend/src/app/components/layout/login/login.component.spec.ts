@@ -5,6 +5,7 @@ import { Subject, of, throwError } from 'rxjs';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 import { LoginComponent } from './login.component';
 import { LoginService } from '../../../auth/services/login.service';
+import { demoAccount } from '../../../shared/demo-account';
 import { ServerState, ServerStatusService } from '../../../auth/services/server-status.service';
 
 describe('LoginComponent', () => {
@@ -153,6 +154,35 @@ describe('LoginComponent', () => {
       expect(status()).toContain('not responding');
       (el('.server-status button') as HTMLButtonElement).click();
       expect(serverStatusSpy.retry).toHaveBeenCalled();
+    });
+  });
+
+  describe('demo account', () => {
+    const demoButton = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('button')).find((b) =>
+        (b as HTMLElement).textContent?.includes('Use demo account'),
+      ) as HTMLButtonElement;
+
+    it('fills in the public demo credentials without logging in', async () => {
+      demoButton().click();
+      await settle();
+
+      expect(input('user').value).toBe(demoAccount!.username);
+      expect(input('password').value).toBe(demoAccount!.password);
+      expect(loginServiceSpy.login).not.toHaveBeenCalled();
+    });
+
+    it('lets the person sign in with the filled-in credentials', async () => {
+      loginServiceSpy.login.and.returnValue(of('jwt-token'));
+      demoButton().click();
+      await settle();
+
+      await submit();
+
+      expect(loginServiceSpy.login).toHaveBeenCalledWith({
+        username: demoAccount!.username,
+        password: demoAccount!.password,
+      });
     });
   });
 

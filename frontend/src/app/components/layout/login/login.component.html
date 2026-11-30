@@ -78,6 +78,17 @@
         {{ signingIn() ? 'Signing in...' : 'Log in' }}
       </button>
 
+      @if (demo) {
+        <button
+          type="button"
+          class="btn btn-outline-primary w-100 mt-2"
+          (click)="useDemoAccount()"
+          [disabled]="signingIn()"
+        >
+          Use demo account
+        </button>
+      }
+
       <!-- Appears only when the login is taking long, which usually means a cold start -->
       <p class="slow-login mt-3 mb-0" role="status">
         @if (slowLogin()) {

@@ -116,6 +116,17 @@ public class GlobalExceptionHandler {
     // =============================
     // 5b. Access Denied (403)
     // =============================
+    @ExceptionHandler(DemoAccountRestrictedException.class)
+    public ResponseEntity<ErrorResponse> handleDemoAccountRestricted(DemoAccountRestrictedException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
     // Thrown by @PreAuthorize when an authenticated user lacks the required role.
     // Without this handler the generic fallback below would turn it into a 500.
     @ExceptionHandler(AccessDeniedException.class)
