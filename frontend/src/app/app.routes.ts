@@ -23,6 +23,8 @@ export const routes: Routes = [
       import('./components/layout/main-content/main-content').then((m) => m.MainContent),
     canActivate: [authGuard],
     children: [
+      // /admin on its own lands on the first menu option
+      { path: '', redirectTo: 'cars', pathMatch: 'full' },
       {
         path: 'cars',
         title: `Cars - ${APP_NAME}`,

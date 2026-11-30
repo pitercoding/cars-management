@@ -32,11 +32,11 @@
         <li class="nav-item">
           <a
             class="nav-link"
-            routerLink="/admin/owners"
+            routerLink="/admin/cars"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
           >
-            Owners
+            Cars
           </a>
         </li>
         <li class="nav-item">
@@ -52,21 +52,21 @@
         <li class="nav-item">
           <a
             class="nav-link"
-            routerLink="/admin/accessories"
+            routerLink="/admin/owners"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
           >
-            Accessories
+            Owners
           </a>
         </li>
         <li class="nav-item">
           <a
             class="nav-link"
-            routerLink="/admin/cars"
+            routerLink="/admin/accessories"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
           >
-            Cars
+            Accessories
           </a>
         </li>
         @if (loginService.hasRole('ROLE_ADMIN')) {

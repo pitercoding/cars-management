@@ -45,11 +45,11 @@ describe('Menu', () => {
 
   it('shows the Users link only to administrators', () => {
     create('ROLE_STANDARD_USER');
-    expect(links()).toEqual(['Owners', 'Brands', 'Accessories', 'Cars']);
+    expect(links()).toEqual(['Cars', 'Brands', 'Owners', 'Accessories']);
 
     fixture.destroy();
     create('ROLE_ADMIN');
-    expect(links()).toEqual(['Owners', 'Brands', 'Accessories', 'Cars', 'Users']);
+    expect(links()).toEqual(['Cars', 'Brands', 'Owners', 'Accessories', 'Users']);
   });
 
   it('is a labelled navigation landmark', () => {
