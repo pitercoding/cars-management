@@ -1,220 +1,381 @@
-# Cars Management
+<!-- markdownlint-disable MD033 MD034 MD036 MD060 -->
+<h1 align="center">Cars Management</h1>
 
-**Cars Management** is a full-stack application for managing car sales, brands, accessories, and owners. Users can perform CRUD operations on cars, brands, owners, and accessories, with JWT-based authentication and role-based permissions for admins.
+<p align="center">
+  Manage cars, brands, owners and accessories, with login and roles.<br>
+  A full-stack portfolio project built with Spring Boot, Angular and PostgreSQL.
+</p>
 
-The application includes **DTO-based request/response contracts**, **database migrations with Flyway**, **centralized error handling**, **robust validation**, and a **CI pipeline** that builds and tests both the backend and frontend on every push.
+<p align="center">
+  <a href="https://cars-management-drab.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-2ea44f"></a>
+  <a href="https://github.com/pitercoding/cars-management/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/pitercoding/cars-management/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-## How to Access the Project
+<p align="center">
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white">
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring_Boot-4-6DB33F?logo=springboot&logoColor=white">
+  <img alt="Spring Security" src="https://img.shields.io/badge/Spring_Security-JWT-6DB33F?logo=springsecurity&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Flyway" src="https://img.shields.io/badge/Flyway-CC0200?logo=flyway&logoColor=white">
+  <img alt="Angular" src="https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white">
+  <img alt="Render" src="https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white">
+  <img alt="Neon" src="https://img.shields.io/badge/Neon-00E599?logo=neon&logoColor=black">
+</p>
 
-The production stack is hosted across:
+---
 
-- **Backend:** Render ([https://cars-management-co0d.onrender.com](https://cars-management-co0d.onrender.com)) (hibernates on free tier)
-- **Frontend:** Vercel ([https://cars-management-drab.vercel.app](https://cars-management-drab.vercel.app))
-- **Database:** Aiven MySQL (free tier)
-- **Deployment practice:** Initially deployed on AWS for learning, but the final production setup uses Render + Vercel + Aiven to avoid costs.
+## What is Cars Management?
 
-### Steps to run locally
+Cars Management is a web application for a small car registry. You can create, edit and delete **cars, brands, owners and accessories**, link them together (a car has a brand, an optional owner and any number of accessories), and manage the **users** who can sign in. Administrators manage users; every signed-in user manages the car data.
 
-1. Clone the repository:
+It was built to show how I design and ship a complete application: a secured REST API with validation and a versioned database, a responsive Angular client, automated tests, CI and a live deployment on free plans.
+
+## Try it online
+
+| | Link |
+|---|---|
+| **App** | https://cars-management-drab.vercel.app |
+| **API documentation (Swagger)** | https://cars-management-co0d.onrender.com/swagger-ui.html |
+| **API health check** | https://cars-management-co0d.onrender.com/health |
+
+**Demo account:** open the app and press **Use demo account** on the login page, or type the credentials yourself:
+
+| Username | Password |
+|---|---|
+| `demo` | `demo-access-2026` |
+
+**Good to know before you open it**
+
+- **The first request can take up to 2 minutes.** The backend runs on a free plan that sleeps after about 15 minutes without traffic. The login page shows a "Waking up the server" notice while it starts, and wakes the server up while you type. After that it responds in milliseconds.
+- **The demo account is shared.** Everyone who uses it sees and changes the same data, and its password cannot be changed. It has the standard role, so it can manage cars, brands, owners and accessories but not users. All data is fictional, so please do not enter personal information.
+
+## Screenshots
+
+| Login | Cars list with details |
+|---|---|
+| ![Login page with the demo account filled in](docs/screenshots/login.png) | ![Cars list with the owner and accessories of a car expanded](docs/screenshots/cars-list.png) |
+
+| Car form | Brands |
+|---|---|
+| ![Form to edit a car](docs/screenshots/car-form.png) | ![Brands list](docs/screenshots/brands-list.png) |
+
+| Users (admin only) | API documentation (Swagger UI) |
+|---|---|
+| ![Users list, visible to administrators](docs/screenshots/users-list.png) | ![Swagger UI of the API](docs/screenshots/api-docs.png) |
+
+| On a phone: list | On a phone: menu |
+|---|---|
+| ![Cars list on a phone](docs/screenshots/mobile-cars.png) | ![Navigation menu on a phone](docs/screenshots/mobile-menu.png) |
+
+## Features
+
+**For the user**
+
+- Sign in with a username and password. The session expires after one hour.
+- Create, edit and delete cars, brands, owners and accessories.
+- A car has a brand, an optional owner and any number of accessories. The list expands to show the owner and the accessories of each car.
+- Administrators also create, edit and delete users and choose their role.
+- Every user can change their own password.
+- Clear feedback: loading and empty states, field-level validation messages, readable error dialogs, and a notice when the server is waking up.
+- Responsive layout that works on phones, tablets and desktops. On a small screen the action buttons stay visible while the table scrolls sideways.
+- Accessibility basics: a skip link, labelled forms and tables, keyboard-friendly controls and page titles that change with each screen.
+
+**For the engineer**
+
+- REST API built around request and response DTOs, with Bean Validation and a single JSON error format (400, 401, 403, 404, 409, 500).
+- Authentication with JWT and BCrypt; role-based access (`ADMIN` and `STANDARD_USER`) enforced on the server and mirrored in the UI.
+- Versioned database schema with Flyway; Hibernate only validates it.
+- Queries tuned against the N+1 problem, covered by a test that counts the SQL statements.
+- Interactive API documentation (OpenAPI / Swagger UI).
+- 85 backend tests (unit and integration tests against a real PostgreSQL) and 143 frontend tests.
+- GitHub Actions CI with lint, format check, build and tests, and Dependabot for weekly dependency updates.
+- Docker images for the backend and frontend, and Docker Compose to run the whole stack locally with one command.
+
+## Business rules
+
+- Roles: `ADMIN` manages users and everything else; `STANDARD_USER` manages cars, brands, owners and accessories.
+- A new user gets one of the two roles only; any other value is rejected.
+- Passwords have 4 to 72 characters and are stored hashed (BCrypt). Changing your own password requires the current one.
+- The demo account is created only when `DEMO_PASSWORD` is set, always with the standard role, and the API refuses to change its password.
+- A car has exactly one brand, at most one owner and any number of accessories. An owner can have at most one car.
+- A car that still has an owner or accessories cannot be deleted (the API answers `400` and the screen explains why). A brand, owner or accessory that is still used by a car cannot be deleted either (`409`).
+- The form accepts manufacture years from 1886 up to the current year, and the API refuses a Jeep Compass older than 2006.
+- Brand tax IDs, owner driver's licenses, accessory names and usernames are unique.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User([Browser]) -->|HTTPS| Web["Angular app<br/>(Vercel)"]
+    Web -->|REST / JSON + JWT| Api["Spring Boot API<br/>(Render, Docker)"]
+    Api -->|JDBC + SSL| Db[("PostgreSQL<br/>(Neon)")]
+```
+
+- **Frontend:** Angular standalone components with lazy-loaded routes. Functional route guards (`authGuard`, `adminGuard`, `loginGuard`) protect the screens, and an HTTP interceptor adds the token to API requests and turns network and gateway errors into readable messages.
+- **Backend:** layered Spring Boot application: `controller` (REST), `service` (business rules and transactions), `repository` (Spring Data JPA), `dto` (API models) and `exception` (global error handling). A JWT filter authenticates each request.
+- **Database:** PostgreSQL. The schema is created and changed only by Flyway migrations.
+
+### Tech stack
+
+| Area | Technologies |
+|---|---|
+| Backend | Java 21, Spring Boot 4 (Web MVC, Data JPA, Validation, Security), JWT (jjwt), Flyway, springdoc-openapi, Maven |
+| Database | PostgreSQL |
+| Frontend | Angular 22, TypeScript, RxJS, SCSS, MDB Angular UI Kit, SweetAlert2 |
+| Tests | JUnit 5, Mockito, Spring MockMvc, JaCoCo, Karma and Jasmine |
+| Quality | ESLint (with the Angular accessibility rules), Prettier, Dependabot |
+| DevOps | Docker (multi-stage images), Docker Compose, GitHub Actions |
+| Hosting | Render (API), Vercel (frontend), Neon (database) |
+
+### Project structure
+
+```text
+cars-management/
+├─ backend/                       Spring Boot API
+│  ├─ src/main/java/com/cars/backend/
+│  │  ├─ auth/                    Login, users, roles and their DTOs
+│  │  ├─ config/                  Security, JWT, CORS, OpenAPI, admin and demo seeders
+│  │  ├─ controller/              REST endpoints for cars, brands, owners, accessories
+│  │  ├─ dto/  entity/            API models and JPA entities
+│  │  ├─ exception/               Global error handling
+│  │  └─ repository/  service/    Spring Data and business rules
+│  ├─ src/main/resources/db/migration/   Flyway migrations
+│  ├─ src/test/                   Unit and integration tests
+│  └─ Dockerfile
+├─ frontend/                      Angular app
+│  ├─ src/app/
+│  │  ├─ auth/                    Guards, interceptor, login and user services and screens
+│  │  ├─ components/              Cars, brands, owners, accessories and the layout (menu, login)
+│  │  ├─ models/  services/       TypeScript models and HTTP services
+│  │  └─ shared/                  Form helpers (validation, field errors, table states)
+│  ├─ src/environments/           API URL and demo account per environment
+│  ├─ Dockerfile  nginx.conf
+│  └─ vercel.json                 Single-page-app routing on Vercel
+├─ docs/screenshots/              Images used in this README
+├─ .github/                       CI workflow, Dependabot, issue and pull request templates
+├─ compose.yaml                   Local stack: PostgreSQL, backend and frontend
+└─ .env.example                   Variables read by compose.yaml
+```
+
+## Run it locally
+
+### Requirements
+
+- Docker Desktop (to run everything with one command, or just the database)
+- Java 21 and Node.js 22 (only if you run the backend and the frontend outside Docker)
 
 ```bash
 git clone https://github.com/pitercoding/cars-management.git
 cd cars-management
 ```
 
-1. Backend (requires a running MySQL instance; schema is created automatically by Flyway on startup):
+### Option A: everything with Docker Compose
 
-```cmd
-cd backend
-mvnw spring-boot:run
+```bash
+# 1. Create your .env from the example and fill in the values
+cp .env.example .env
+
+# 2. Build and start PostgreSQL, the backend and the frontend
+docker compose up -d --build
 ```
 
-```powershell
-cd backend
-.\mvnw spring-boot:run
+Open http://localhost:4200 and sign in with the `ADMIN_USERNAME` and `ADMIN_PASSWORD` you wrote in `.env`. The API runs at http://localhost:8080 (Swagger UI at http://localhost:8080/swagger-ui.html).
+
+The `.env` file explains each variable. Generate a database password with `openssl rand -hex 16` and the JWT secret with `openssl rand -base64 32`. To get the demo account locally, set `DEMO_PASSWORD=demo-access-2026`, the value the login button uses.
+
+After the first build, `docker compose up -d` is enough unless you changed the code (then add `--build`). Stop with `docker compose down` (the data is kept; add `-v` to delete it).
+
+You can also start only some parts:
+
+```bash
+docker compose up -d postgres                  # only the database
+docker compose up -d --build postgres backend  # database and API, run the frontend with ng serve
 ```
+
+### Option B: run each part separately (best for development)
+
+**1. Database:** `docker compose up -d postgres` (PostgreSQL on port **5433**, which avoids a clash with a PostgreSQL installed on your machine).
+
+**2. Backend:** create the file `backend/config/application-dev.properties` (it is gitignored) with your own values:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5433/cars_management
+spring.datasource.username=<DB_USERNAME from .env>
+spring.datasource.password=<DB_PASSWORD from .env>
+jwt.secret=<a base64 key of at least 32 bytes>
+```
+
+Then start it. The first start creates the tables and, if you set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in the environment, the admin user:
 
 ```bash
 cd backend
+export ADMIN_USERNAME=admin ADMIN_PASSWORD=<choose one>
 ./mvnw spring-boot:run
 ```
 
-1. Frontend (copy `src/environments/environment.example.ts` to `environment.development.ts` and point `SERVER` at your backend):
+On Windows PowerShell, set the variables with `$env:ADMIN_USERNAME = "admin"` and run `.\mvnw.cmd spring-boot:run`. Check http://localhost:8080/health (it answers `ok`).
+
+**3. Frontend:**
 
 ```bash
 cd frontend
 npm install
-ng serve
+npm start
 ```
 
-## Motivation
+Open http://localhost:4200. In development the app calls the API at `http://localhost:8080`.
 
-As a Computer Science student, this project was created to **practice full-stack development** by building a realistic management system.
-
-It allowed me to apply concepts in **Spring Boot, Angular, REST APIs, authentication, database modeling, frontend UI/UX, and cloud deployment**.
-
-## Learning Points
-
-During development, I strengthened skills in:
-
-- **Frontend:** Angular (standalone components, the esbuild-based application builder), TypeScript, SCSS, MDB Angular UI Kit, routing, functional HTTP interceptors and route guards.
-- **Backend:** Spring Boot, Spring Security, JWT authentication, DTO-based API contracts, Flyway migrations, centralized exception handling, constructor-based dependency injection.
-- **Database:** MySQL, versioned schema migrations, JPA relationships.
-- **Deployment & Cloud:** Experience deploying to AWS, then using Render (backend, via Docker), Vercel (frontend), and Aiven (MySQL) for the final free-tier setup.
-- **Testing, Validation & CI:** Unit tests with JUnit/Mockito, code coverage with JaCoCo, frontend Jasmine/Karma specs, GitHub Actions pipeline running both suites on every push/PR.
-
----
-
-## Application Structure
-
-| Layer      | Technology                         | Main Function                                                               |
-| ---------- | ---------------------------------- | --------------------------------------------------------------------------- |
-| Frontend   | Angular 22 + TypeScript            | UI for managing cars, brands, owners, accessories with forms and lists      |
-| Backend    | Spring Boot 4                      | REST API with DTOs, logging, authentication, validation, exception handling |
-| Database   | MySQL + Flyway                     | Stores cars, owners, brands, accessories; schema managed by migrations      |
-| Auth       | JWT + Spring Security              | Secure login, admin role management, password change                        |
-| CI/CD      | GitHub Actions                     | Automated build + test for backend and frontend on push/PR                  |
-| Deployment | Render (Docker) / Vercel / Aiven   | Cloud deployment and hosting                                                |
-
----
-
-## Technologies & Tools
-
-### Frontend (Angular)
-
-- Angular 22 (standalone components, esbuild/Vite-based `application` builder)
-- MDB Angular UI Kit + Font Awesome icons
-- SweetAlert2 for alerts, confirmations, and modals
-- Chart.js for data visualization
-- SCSS / CSS3, mobile-first responsive layout
-- Functional HTTP interceptor (JWT attachment, 401/403 handling)
-- Route guards (`authGuard`, `adminGuard`, `loginGuard`)
-- Components for Cars, Owners, Brands, Accessories, Users
-- Karma + Jasmine unit tests
-
-### Backend (Spring Boot)
-
-- Spring Boot 4.0.8 on Java 21
-- Spring Security + JWT (jjwt 0.13.0)
-- REST APIs (Cars, Brands, Owners, Accessories, Users) built around dedicated request/response DTOs
-- Flyway-managed schema migrations (`db/migration`)
-- Centralized exception handling (`GlobalExceptionHandler`) with standardized `ErrorResponse` payloads and a custom `CarDeletionException`
-- Bean Validation and constructor-injected service/repository layers
-- Public `/health` endpoint for uptime checks
-- JUnit 5 / Mockito unit tests with JaCoCo coverage reporting
-
-### Database
-
-- MySQL, schema versioned via Flyway migrations
-- Entity relationships: Many-to-Many (Cars ↔ Accessories), One-to-Many (Brand → Cars), One-to-One (Owner ↔ Car)
-
-### CI/CD & Deployment
-
-- GitHub Actions pipeline: backend build+test against a throwaway MySQL service container; frontend `npm ci` + build + headless Karma tests
-- Backend containerized with a multi-stage Dockerfile, deployed on Render
-- Frontend deployed on Vercel
-- Database hosted on Aiven MySQL (free tier)
-- Initial deployment practice on AWS (later replaced to avoid costs)
-
----
-
-## Screenshots & Visuals
-
-### Login
-
-![Login Page](frontend/src/assets/screenshots/login.png)
-
-### Brands Management
-
-![Brands Management](frontend/src/assets/screenshots/brands-list.png)
-
-### Accessories Management
-
-![Accessories Management](frontend/src/assets/screenshots/accessories-list.png)
-
-### Cars List
-
-![Cars List](frontend/src/assets/screenshots/cars-list.png)
-
-### Car Details Modal
-
-![Car Details](frontend/src/assets/screenshots/cars-details.png)
-
-### User Management
-
-![User Management](frontend/src/assets/screenshots/users-list.png)
-
----
-
-## Application Flow
-
-```text
-User → Frontend (Angular, standalone components + guards)
-↓
-REST API (Spring Boot, JWT filter, DTO validation, centralized error handling, logs)
-↓
-Database (MySQL, schema versioned by Flyway)
-↑
-(Backend maps entities to DTOs and returns results)
-```
-
-## Main API Endpoints
-
-All endpoints below (except `/api/login` and `/health`) require a valid JWT in the `Authorization: Bearer <token>` header. User management endpoints additionally require the `ADMIN` role.
-
-| Resource   | Base path          | Endpoints                                                                                                                                   |
-| ---------- | ------------------ | ---------------------------------------------------------------------------------------------                                               |
-| Cars       | `/api/cars`        | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /findByName`, `GET /findByBrand`, `GET /findByManufactureYearGreaterThan` |
-| Brands     | `/api/brands`      | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`                                                                                 |
-| Owners     | `/api/owners`      | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /available`                                                               |
-| Accessories| `/api/accessories` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`                                                                                 |
-| Users      | `/api/users`       | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (admin only), `PUT /me/password` (any authenticated user)                       |
-| Auth       | `/api/login`       | `POST /` (public, returns a JWT)                                                                                                            |
-| Health     | `/health`          | `GET /` (public)                                                                                                                            |
-
-## Current Status
-
-| Area           | Status         | Description                                                                                         |
-| -------------- | -------------- | ------------------------------------------------------------------------------------------------    |
-| Backend        | ✅ Completed   | CRUD via DTOs, Flyway migrations, validation, JWT auth, centralized exception handling              |
-| Frontend       | ✅ Completed   | Full management UI for cars, brands, owners, accessories, users (Angular 22, standalone components) |
-| Integration    | ✅ Tested      | Frontend ↔ Backend communication via HTTP + JWT interceptor                                         |
-| Database       | ✅ Operational | Connected and schema-versioned via Flyway                                                           |
-| Authentication | ✅ Implemented | JWT + role-based UI/route guards + self-service password change                                     |
-| CI/CD          | ✅ Implemented | GitHub Actions builds and tests backend + frontend on every push/PR                                 |
-| Deployment     | ✅ Done        | Backend → Render (Docker), Frontend → Vercel, Database → Aiven, AWS deployment experience           |
-
-## Folder Structure
+### Run the tests
 
 ```bash
-cars-management/
-├─ backend/
-│  ├─ src/main/java/com/cars/backend/
-│  │  ├─ auth/                  # Authentication module (login, users, DTOs)
-│  │  ├─ config/                # Security, CORS, JWT filter/generator
-│  │  ├─ controller/            # REST controllers (cars, brands, owners, accessories, health)
-│  │  ├─ dto/                   # Request/response DTOs + ErrorResponse
-│  │  ├─ entity/                # JPA entities (Car, Brand, Owner, Accessory)
-│  │  ├─ exception/             # GlobalExceptionHandler and custom exceptions
-│  │  ├─ repository/            # Spring Data JPA repositories
-│  │  ├─ service/                # Business logic services
-│  │  └─ BackendApplication.java
-│  ├─ src/main/resources/db/migration/  # Flyway schema migrations
-│  └─ Dockerfile
-├─ frontend/
-│  ├─ src/app/
-│  │  ├─ auth/                  # Login/user models, guards, interceptor, auth services
-│  │  ├─ components/            # CRUD components (cars, brands, owners, accessories, layout/menu)
-│  │  ├─ models/                # TypeScript models
-│  │  ├─ services/               # HTTP services
-│  │  ├─ app.routes.ts          # Routing configuration
-│  │  └─ app.ts/html/scss       # Main app files
-│  ├─ src/assets/                # Logo, screenshots and other static files
-│  └─ src/environments/          # Environment configs (dev/prod, gitignored; see environment.example.ts)
-├─ .github/workflows/ci.yml     # CI pipeline (backend + frontend build/test)
-├─ .gitignore
-└─ README.md
+# Frontend: lint, format check and unit tests in headless Chrome
+cd frontend
+npm run lint
+npm run format:check
+npx ng test --watch=false --browsers=ChromeHeadless
+
+# Backend: unit and integration tests (they need an empty PostgreSQL, see below)
+cd backend
+./mvnw verify
 ```
+
+The backend integration tests **delete all rows of every table before each test**, so never point them at a database that holds data you care about. Use a throwaway one:
+
+```bash
+docker run -d --rm --name cars-test-db -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=cars_management -p 55432:5432 postgres:17
+
+cd backend
+SPRING_PROFILES_ACTIVE=prod \
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:55432/cars_management \
+SPRING_DATASOURCE_USERNAME=postgres SPRING_DATASOURCE_PASSWORD=postgres \
+JWT_SECRET=$(openssl rand -base64 32) ./mvnw verify
+
+docker stop cars-test-db
+```
+
+If Karma cannot find Chrome, set `CHROME_BIN` to the Chrome executable path first.
+
+### Backend configuration
+
+| Variable | Description | Default |
+|---|---|---|
+| `SPRING_DATASOURCE_URL` | JDBC URL, for example `jdbc:postgresql://<host>/<db>?sslmode=require` | required in `prod` |
+| `SPRING_DATASOURCE_USERNAME` | Database user | required in `prod` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | required in `prod` |
+| `JWT_SECRET` | Base64 signing key, at least 32 bytes | required in `prod` |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Administrator created on the first start if it does not exist | none (no admin is created) |
+| `DEMO_USERNAME`, `DEMO_PASSWORD` | Optional demo account (standard role, cannot change its password) | `demo` / none (off) |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins, comma separated | the Vercel URL in `prod` |
+| `PORT` | HTTP port | `8080` |
+| `SPRING_PROFILES_ACTIVE` | `dev` (default) or `prod` (quieter logs, everything from the environment) | `dev` |
+
+The variables read by `compose.yaml` (`DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_PORT` and the ones above) are listed in `.env.example`. The frontend API URL and the demo account shown on the login page are set in `frontend/src/environments/`.
+
+### Troubleshooting
+
+- **`password authentication failed` or `connection refused`:** another PostgreSQL may be using the port. The Compose database uses `5433`. Check the URL, the user and that `docker ps` shows `cars-management-postgres`.
+- **Port 8080 already in use:** stop the other process, or run the API on another port with `PORT=8081` and update the `SERVER` value in `frontend/src/environments/environment.development.ts`.
+- **The login says the server is waking up:** that is expected on the hosted demo. Locally it means the backend is not running or `CORS_ALLOWED_ORIGINS` does not include the frontend origin.
+- **The Docker build looks stuck on the first run:** the first build downloads the Maven and npm dependencies and can take a few minutes.
+
+## API
+
+Interactive documentation: [`/swagger-ui.html`](https://cars-management-co0d.onrender.com/swagger-ui.html) (OpenAPI spec at `/v3/api-docs`). Every endpoint except `/api/login`, `/health` and the documentation requires a JWT in the `Authorization: Bearer <token>` header. User management also requires the `ADMIN` role.
+
+| Resource | Base path | Endpoints |
+|---|---|---|
+| Auth | `/api/login` | `POST /` (public, returns a JWT) |
+| Cars | `/api/cars` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /findByName`, `GET /findByBrand`, `GET /findByManufactureYearGreaterThan` |
+| Brands | `/api/brands` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
+| Owners | `/api/owners` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /available` (owners without a car) |
+| Accessories | `/api/accessories` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
+| Users | `/api/users` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (admin only), `PUT /me/password` (any signed-in user) |
+| Health | `/health` | `GET /` (public) |
+
+Example: sign in, then list the cars.
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"demo","password":"demo-access-2026"}')
+
+curl http://localhost:8080/api/cars -H "Authorization: Bearer $TOKEN"
+```
+
+Errors always use the same JSON format:
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "This car cannot be deleted because it has related data: owner or accessories",
+  "timestamp": "2026-11-30T11:00:00"
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `400` | Invalid request (missing field, wrong current password, a car that still has an owner or accessories) |
+| `401` | Missing, invalid or expired token, or wrong login |
+| `403` | The user's role does not allow this action (or the demo account tried to change its password) |
+| `404` | The record does not exist |
+| `409` | A unique constraint or a relation blocks the action (duplicate value, record still used by a car) |
+| `500` | Unexpected error (details are logged on the server, not returned) |
+
+## Database
+
+Flyway runs the migrations in `backend/src/main/resources/db/migration` when the application starts. `V1__init.sql` creates the whole schema:
+
+| Table | Content |
+|---|---|
+| `brand` | Brands, with a unique tax identification number |
+| `owner` | Owners, with a unique driver's license |
+| `accessory` | Accessories |
+| `car` | Cars, linked to one brand and, optionally, one owner |
+| `car_accessory` | Join table of the many-to-many relation between cars and accessories |
+| `users` | Users with a unique username, a hashed password and a role |
+
+To change the schema, add a new migration; never edit one that was already applied.
+
+## Quality: tests and CI
+
+- **Backend:** unit tests for the services and the seeders; integration tests that run the whole stack (security filters, controllers, services and a real PostgreSQL) through MockMvc, covering authentication, roles, validation, the error format, unique constraints and the demo account; and a test that counts SQL statements to keep the list endpoints free of the N+1 problem. JaCoCo produces the coverage report.
+- **Frontend:** unit tests for the services (HTTP contract), the guards, the interceptor, the login flow, the menu, the forms and the list screens.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: the backend build and tests against a PostgreSQL service, and the frontend lint, format check, build and tests, plus a dependency audit. The workflow has read-only permissions and generates a throwaway JWT secret at run time.
+- **Dependabot** opens weekly pull requests for Maven, npm, the Docker base images and the GitHub Actions versions, grouped to keep them few.
+- Issue and pull request templates keep contributions consistent.
+
+## Deployment
+
+| Part | Service | Notes |
+|---|---|---|
+| Frontend | [Vercel](https://vercel.com) | Root directory `frontend`. `frontend/vercel.json` sends every route to the single-page app. |
+| Backend | [Render](https://render.com) | Docker web service built from `backend/Dockerfile`, free plan, health check on `/health`. The image runs as a non-root user and has a container health check. |
+| Database | [Neon](https://neon.com) | Managed PostgreSQL. Flyway creates the schema on the first start. |
+
+Environment variables set on Render: `SPRING_PROFILES_ACTIVE=prod`, `SPRING_DATASOURCE_URL` (format `jdbc:postgresql://<host>/<database>?sslmode=require`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DEMO_PASSWORD` and `CORS_ALLOWED_ORIGINS` (the exact URL of the Vercel site). No secret is stored in the repository.
+
+To deploy your own copy: create the Neon database, create the Render service from the repository with the variables above, set `SERVER` in `frontend/src/environments/environment.prod.ts` to the Render URL, and import the repository on Vercel with `frontend` as the root directory.
+
+**Free plan limits:** the Render service sleeps after about 15 minutes without traffic and needs 1 to 2 minutes to wake up. The Neon database also suspends when idle and wakes up in a few seconds. Limits can change, so check each provider's pricing page.
+
+## Limitations and ideas
+
+This is a portfolio demo, so some choices are intentional:
+
+- **No self-registration.** Accounts are created by an administrator, and visitors use the shared demo account. A real product would add sign-up with email verification.
+- The JWT lasts one hour and there is no refresh token: the user signs in again when it expires.
+- There is no rate limiting on the login endpoint.
+- The demo data is shared by everyone who uses the demo account.
+- The lists load all records at once. The API already supports pagination (`GET /api/cars?page=0&size=10`), but the screens do not use it yet.
+
+Possible next steps: pagination and search in the lists, refresh tokens, rate limiting, audit of changes, and moving the frontend tests from Karma to Vitest.
 
 ## License
 
