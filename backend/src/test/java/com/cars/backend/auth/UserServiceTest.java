@@ -1,5 +1,7 @@
 package com.cars.backend.auth;
 
+import com.cars.backend.config.DemoAccount;
+import com.cars.backend.exception.DemoAccountRestrictedException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,6 +25,8 @@ class UserServiceTest {
     private UserRepository userRepository;
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private DemoAccount demoAccount;
     @InjectMocks
     private UserService userService;
 
@@ -120,5 +124,15 @@ class UserServiceTest {
 
         assertEquals("new-hash", existing.getPassword());
         verify(userRepository).save(existing);
+    }
+
+    @Test
+    void updatePasswordIsRefusedForTheDemoAccount() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser(1L, "demo")));
+        when(demoAccount.isDemoUser("demo")).thenReturn(true);
+
+        assertThrows(DemoAccountRestrictedException.class,
+                () -> userService.updatePassword(1L, "current", "newpass"));
+        verify(userRepository, never()).save(any());
     }
 }

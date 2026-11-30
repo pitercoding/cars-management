@@ -5,6 +5,7 @@ import Swal, { SweetAlertOptions, SweetAlertResult } from 'sweetalert2';
 import { Menu } from './menu';
 import { LoginService } from '../../../auth/services/login.service';
 import { User } from '../../../auth/user';
+import { demoAccount } from '../../../shared/demo-account';
 
 describe('Menu', () => {
   let fixture: ComponentFixture<Menu>;
@@ -15,8 +16,8 @@ describe('Menu', () => {
       (a as HTMLElement).textContent?.trim(),
     );
 
-  function create(role: string) {
-    loginServiceSpy.getCurrentUser.and.returnValue({ username: 'jane', role } as User);
+  function create(role: string, username = 'jane') {
+    loginServiceSpy.getCurrentUser.and.returnValue({ username, role } as User);
     loginServiceSpy.hasRole.and.callFake((r: string) => r === role);
 
     fixture = TestBed.createComponent(Menu);
@@ -50,6 +51,20 @@ describe('Menu', () => {
     fixture.destroy();
     create('ROLE_ADMIN');
     expect(links()).toEqual(['Cars', 'Brands', 'Owners', 'Accessories', 'Users']);
+  });
+
+  it('offers Change Password to regular users but not to the shared demo account', () => {
+    const changeButton = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('button')).some((b) =>
+        (b as HTMLElement).textContent?.includes('Change Password'),
+      );
+
+    create('ROLE_STANDARD_USER');
+    expect(changeButton()).toBeTrue();
+
+    fixture.destroy();
+    create('ROLE_STANDARD_USER', demoAccount!.username);
+    expect(changeButton()).toBeFalse();
   });
 
   it('is a labelled navigation landmark', () => {

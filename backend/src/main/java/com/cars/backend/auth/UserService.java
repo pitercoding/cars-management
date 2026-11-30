@@ -1,5 +1,7 @@
 package com.cars.backend.auth;
 
+import com.cars.backend.config.DemoAccount;
+import com.cars.backend.exception.DemoAccountRestrictedException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -13,10 +15,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DemoAccount demoAccount;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       DemoAccount demoAccount) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.demoAccount = demoAccount;
     }
 
     // =========================
@@ -118,6 +123,11 @@ public class UserService {
     @Transactional
     public void updatePassword(Long userId, String currentPassword, String newPassword) {
         User user = getUserEntityById(userId);
+
+        // The demo account is shared, so one visitor must not lock the others out
+        if (demoAccount.isDemoUser(user.getUsername())) {
+            throw new DemoAccountRestrictedException("The demo account cannot change its password.");
+        }
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IllegalArgumentException("Current password is incorrect.");

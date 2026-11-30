@@ -3,6 +3,7 @@ import { RouterLink, RouterModule } from '@angular/router';
 import { MdbCollapseModule } from 'mdb-angular-ui-kit/collapse';
 import { LoginService } from '../../../auth/services/login.service';
 import { User } from '../../../auth/user';
+import { demoAccount } from '../../../shared/demo-account';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -15,6 +16,8 @@ import Swal from 'sweetalert2';
 export class Menu {
   loginService = inject(LoginService);
   user: User;
+  /** The shared demo account cannot change its password, so the button is hidden for it. */
+  canChangePassword: boolean;
 
   constructor() {
     this.user = this.loginService.getCurrentUser() ?? {
@@ -24,6 +27,7 @@ export class Menu {
       password: '',
       role: '',
     };
+    this.canChangePassword = !demoAccount || this.user.username !== demoAccount.username;
   }
 
   async changePassword() {

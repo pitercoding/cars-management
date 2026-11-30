@@ -10,6 +10,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { LoginService } from '../../../auth/services/login.service';
+import { demoAccount } from '../../../shared/demo-account';
 import { ServerStatusService } from '../../../auth/services/server-status.service';
 import { Login } from '../../../auth/login';
 import { FieldError } from '../../../shared/forms/field-error';
@@ -36,6 +37,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginService = inject(LoginService);
   serverStatus = inject(ServerStatusService);
 
+  /** Shortcut for people who only want to try the app; null hides the button. */
+  demo = demoAccount;
+
   signingIn = signal(false);
   slowLogin = signal(false);
   private slowTimer?: ReturnType<typeof setTimeout>;
@@ -51,6 +55,12 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.slowTimer);
+  }
+
+  /** Fills in the public demo credentials; the person still presses Log in. */
+  useDemoAccount(): void {
+    if (!this.demo) return;
+    this.loginAttempt = { username: this.demo.username, password: this.demo.password };
   }
 
   logon(form: NgForm) {
