@@ -79,9 +79,10 @@ body {
   width: 1%;
 }
 
-/* Same stripe colour as .table-striped, because the sticky cell needs a solid background */
+/* Same stripe as .table-striped (a 2% black layer), drawn over the solid white background
+   that the sticky cell needs */
 .table-striped > tbody > tr:nth-of-type(odd) > td.actions-cell {
-  background-color: #f2f2f2;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.02));
 }
 
 .actions-cell .btn {
