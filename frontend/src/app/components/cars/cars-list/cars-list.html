@@ -15,14 +15,15 @@
 
           <div class="table-responsive">
             <table class="table table-striped">
+              <caption class="visually-hidden">Cars</caption>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Model</th>
-                  <th>Manufacture Year</th>
-                  <th>Brand</th>
-                  <th class="actions-cell-header">Actions</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Model</th>
+                  <th scope="col">Manufacture Year</th>
+                  <th scope="col">Brand</th>
+                  <th scope="col" class="actions-cell-header">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -41,10 +42,13 @@
                       class="btn btn-outline-info btn-sm btn-details"
                       mdRipple
                       title="Details"
+                      [attr.aria-label]="(expandedCarId === car.id ? 'Hide details of car ' : 'Show details of car ') + car.name"
+                      [attr.aria-expanded]="expandedCarId === car.id"
                       [class.open]="expandedCarId === car.id"
                       (click)="toggleDetails(car)"
                     >
                       <i
+                        aria-hidden="true"
                         class="fas"
                         [class.fa-eye]="expandedCarId !== car.id"
                         [class.fa-eye-slash]="expandedCarId === car.id"
@@ -55,10 +59,10 @@
                       type="button"
                       class="btn btn-primary btn-sm"
                       mdRipple
-                      title="Edit"
+                      title="Edit" [attr.aria-label]="'Edit car ' + car.name"
                       (click)="edit(car)"
                     >
-                      <i class="fas fa-edit"></i>
+                      <i class="fas fa-edit" aria-hidden="true"></i>
                     </button>
                   </td>
                 </tr>
@@ -94,6 +98,7 @@
                   </td>
                 </tr>
                 } }
+                <tr appTableState [loading]="loading" [empty]="!list.length" [colspan]="6" emptyMessage="No cars registered yet."></tr>
               </tbody>
             </table>
           </div>
@@ -105,10 +110,12 @@
 
 <!-- MODAL -->
 <ng-template #modalCarsList>
-  <div class="modal-header">
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
-  </div>
-  <div class="modal-body">
-    <app-cars-details [car]="carEdit" (return)="returnDetails($event)"></app-cars-details>
+  <div role="dialog" aria-modal="true" aria-label="Car form">
+    <div class="modal-header">
+      <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
+    </div>
+    <div class="modal-body">
+      <app-cars-details [car]="carEdit" (return)="returnDetails($event)"></app-cars-details>
+    </div>
   </div>
 </ng-template>

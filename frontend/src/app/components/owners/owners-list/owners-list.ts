@@ -8,6 +8,7 @@ import { OwnersDetails } from '../owners-details/owners-details';
 import { Owner } from '../../../models/owner';
 import { OwnerService } from '../../../services/owner.service';
 import Swal from 'sweetalert2';
+import { TableState } from '../../../shared/table-state/table-state';
 
 @Component({
   selector: 'app-owners-list',
@@ -16,6 +17,7 @@ import Swal from 'sweetalert2';
     CommonModule,
     MdbRippleModule,
     MdbModalModule,
+    TableState,
     MdbFormsModule,
     MdbValidationModule,
     OwnersDetails
@@ -26,6 +28,7 @@ import Swal from 'sweetalert2';
 })
 export class OwnersList {
   list: Owner[] = [];
+  loading = true;
   ownerEdit!: Owner;
 
   @ViewChild('modalOwnersList') modalOwnersList!: TemplateRef<any>;
@@ -39,9 +42,16 @@ export class OwnersList {
   }
 
   getAllOwners(): void {
+    this.loading = true;
     this.ownerService.getAllOwners().subscribe({
-      next: (owners) => (this.list = owners),
-      error: () => Swal.fire('Failed to retrieve the owner list.', '', 'error'),
+      next: (owners) => {
+        this.list = owners;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        Swal.fire('Failed to retrieve the owner list.', '', 'error');
+      },
     });
   }
 

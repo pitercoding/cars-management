@@ -11,7 +11,10 @@ import {
   inject,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
+import { FieldError } from '../../../shared/forms/field-error';
+import { ValidationDirective } from '../../../shared/forms/validation.directive';
+import { focusFirstInvalid } from '../../../shared/forms/focus-first-invalid';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import Swal from 'sweetalert2';
 
@@ -26,7 +29,7 @@ import { Owner } from '../../../models/owner';
 @Component({
   selector: 'app-cars-details',
   standalone: true,
-  imports: [MdbFormsModule, FormsModule],
+  imports: [MdbFormsModule, FormsModule, FieldError, ValidationDirective],
   templateUrl: './cars-details.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cars-details.scss'],
@@ -139,21 +142,9 @@ export class CarsDetails implements OnInit, OnChanges {
   compareAccessory = (a1: Accessory, a2: Accessory) => (a1 && a2 ? a1.id === a2.id : a1 === a2);
   compareOwner = (o1: Owner, o2: Owner) => (o1 && o2 ? o1.id === o2.id : o1 === o2);
 
-  saveCar(): void {
-    const year = this.car.manufactureYear;
-    const currentYear = this.currentYear;
-
-    if (year < this.minYear || year > currentYear) {
-      Swal.fire(
-        `Manufacture Year must be between ${this.minYear} and ${currentYear}`,
-        '',
-        'warning'
-      );
-      return;
-    }
-
-    if (!this.car.brand?.id) {
-      Swal.fire('Please select a Brand', '', 'warning');
+  saveCar(form: NgForm): void {
+    if (form.invalid) {
+      focusFirstInvalid();
       return;
     }
 

@@ -1,61 +1,132 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/layout/login/login.component';
-import { MainContent } from './components/layout/main-content/main-content';
-import { CarsList } from './components/cars/cars-list/cars-list';
-import { CarsDetails } from './components/cars/cars-details/cars-details';
-import { BrandsList } from './components/brands/brands-list/brands-list';
-import { BrandsDetails } from './components/brands/brands-details/brands-details';
-import { AccessoriesList } from './components/accessories/accessories-list/accessories-list';
-import { AccessoriesDetails } from './components/accessories/accessories-details/accessories-details';
-import { UsersList } from './auth/components/users-list/users-list';
-import { UsersDetails } from './auth/components/users-details/users-details';
-import { OwnersList } from './components/owners/owners-list/owners-list';
-import { OwnersDetails } from './components/owners/owners-details/owners-details';
 import { loginGuard } from './auth/guards/login-guard';
 import { adminGuard } from './auth/guards/role.guard';
 import { authGuard } from './auth/guards/auth.guard';
 
+// Every screen is loaded on demand, so the first visit (the login page) downloads
+// only what it needs. The title is announced by screen readers on each navigation.
+const APP_NAME = 'Cars Management';
+
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
+  {
+    path: 'login',
+    title: `Sign in - ${APP_NAME}`,
+    loadComponent: () =>
+      import('./components/layout/login/login.component').then((m) => m.LoginComponent),
+    canActivate: [loginGuard],
+  },
 
   {
     path: 'admin',
-    component: MainContent,
+    loadComponent: () =>
+      import('./components/layout/main-content/main-content').then((m) => m.MainContent),
     canActivate: [authGuard],
     children: [
-      { path: 'cars', component: CarsList },
-      { path: 'cars/new', component: CarsDetails },
-      { path: 'cars/edit/:id', component: CarsDetails },
+      {
+        path: 'cars',
+        title: `Cars - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/cars/cars-list/cars-list').then((m) => m.CarsList),
+      },
+      {
+        path: 'cars/new',
+        title: `New car - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/cars/cars-details/cars-details').then((m) => m.CarsDetails),
+      },
+      {
+        path: 'cars/edit/:id',
+        title: `Edit car - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/cars/cars-details/cars-details').then((m) => m.CarsDetails),
+      },
 
-      { path: 'brands', component: BrandsList },
-      { path: 'brands/new', component: BrandsDetails },
-      { path: 'brands/edit/:id', component: BrandsDetails },
+      {
+        path: 'brands',
+        title: `Brands - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/brands/brands-list/brands-list').then((m) => m.BrandsList),
+      },
+      {
+        path: 'brands/new',
+        title: `New brand - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/brands/brands-details/brands-details').then((m) => m.BrandsDetails),
+      },
+      {
+        path: 'brands/edit/:id',
+        title: `Edit brand - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/brands/brands-details/brands-details').then((m) => m.BrandsDetails),
+      },
 
-      { path: 'accessories', component: AccessoriesList },
-      { path: 'accessories/new', component: AccessoriesDetails },
-      { path: 'accessories/edit/:id', component: AccessoriesDetails },
+      {
+        path: 'accessories',
+        title: `Accessories - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/accessories/accessories-list/accessories-list').then(
+            (m) => m.AccessoriesList
+          ),
+      },
+      {
+        path: 'accessories/new',
+        title: `New accessory - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/accessories/accessories-details/accessories-details').then(
+            (m) => m.AccessoriesDetails
+          ),
+      },
+      {
+        path: 'accessories/edit/:id',
+        title: `Edit accessory - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/accessories/accessories-details/accessories-details').then(
+            (m) => m.AccessoriesDetails
+          ),
+      },
 
       // 🔒 ADMIN ONLY
       {
         path: 'users',
-        component: UsersList,
+        title: `Users - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./auth/components/users-list/users-list').then((m) => m.UsersList),
         canActivate: [adminGuard],
       },
       {
         path: 'users/new',
-        component: UsersDetails,
+        title: `New user - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./auth/components/users-details/users-details').then((m) => m.UsersDetails),
         canActivate: [adminGuard],
       },
       {
         path: 'users/edit/:id',
-        component: UsersDetails,
+        title: `Edit user - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./auth/components/users-details/users-details').then((m) => m.UsersDetails),
         canActivate: [adminGuard],
       },
 
-      { path: 'owners', component: OwnersList },
-      { path: 'owners/new', component: OwnersDetails },
-      { path: 'owners/edit/:id', component: OwnersDetails },
+      {
+        path: 'owners',
+        title: `Owners - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/owners/owners-list/owners-list').then((m) => m.OwnersList),
+      },
+      {
+        path: 'owners/new',
+        title: `New owner - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/owners/owners-details/owners-details').then((m) => m.OwnersDetails),
+      },
+      {
+        path: 'owners/edit/:id',
+        title: `Edit owner - ${APP_NAME}`,
+        loadComponent: () =>
+          import('./components/owners/owners-details/owners-details').then((m) => m.OwnersDetails),
+      },
     ],
   },
 

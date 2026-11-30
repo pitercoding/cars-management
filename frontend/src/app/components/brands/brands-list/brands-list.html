@@ -15,12 +15,13 @@
 
           <div class="table-responsive">
             <table border="1" class="table table-striped">
+              <caption class="visually-hidden">Brands</caption>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Tax ID</th>
-                  <th class="actions-cell-header">Actions</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Tax ID</th>
+                  <th scope="col" class="actions-cell-header">Actions</th>
                 </tr>
               </thead>
 
@@ -38,10 +39,10 @@
                       type="button"
                       class="btn btn-primary btn-sm"
                       mdRipple
-                      title="Edit"
+                      title="Edit" [attr.aria-label]="'Edit brand ' + brand.name"
                       (click)="edit(brand)"
                     >
-                      <i class="fas fa-edit"></i>
+                      <i class="fas fa-edit" aria-hidden="true"></i>
                     </button>
 
                     <!-- DELETE -->
@@ -49,14 +50,15 @@
                       type="button"
                       class="btn btn-danger btn-sm"
                       mdRipple
-                      title="Delete"
+                      title="Delete" [attr.aria-label]="'Delete brand ' + brand.name"
                       (click)="deleteById(brand)"
                     >
-                      <i class="fas fa-trash"></i>
+                      <i class="fas fa-trash" aria-hidden="true"></i>
                     </button>
                   </td>
                 </tr>
                 }
+                <tr appTableState [loading]="loading" [empty]="!list.length" [colspan]="4" emptyMessage="No brands registered yet."></tr>
               </tbody>
             </table>
           </div>
@@ -68,10 +70,12 @@
 
 <!-- MODAL -->
 <ng-template #modalBrandsList>
-  <div class="modal-header">
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
-  </div>
-  <div class="modal-body">
-    <app-brands-details [brand]="brandEdit" (return)="returnDetails()"></app-brands-details>
+  <div role="dialog" aria-modal="true" aria-label="Brand form">
+    <div class="modal-header">
+      <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
+    </div>
+    <div class="modal-body">
+      <app-brands-details [brand]="brandEdit" (return)="returnDetails()"></app-brands-details>
+    </div>
   </div>
 </ng-template>

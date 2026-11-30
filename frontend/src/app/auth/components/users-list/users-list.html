@@ -15,13 +15,14 @@
 
           <div class="table-responsive">
             <table border="1" class="table table-striped">
+              <caption class="visually-hidden">Users</caption>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Full Name</th>
-                  <th>Username</th>
-                  <th>Role</th>
-                  <th class="actions-cell-header">Actions</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">Full Name</th>
+                  <th scope="col">Username</th>
+                  <th scope="col">Role</th>
+                  <th scope="col" class="actions-cell-header">Actions</th>
                 </tr>
               </thead>
 
@@ -40,10 +41,10 @@
                       type="button"
                       class="btn btn-primary btn-sm"
                       mdRipple
-                      title="Edit"
+                      title="Edit" [attr.aria-label]="'Edit user ' + user.username"
                       (click)="edit(user)"
                     >
-                      <i class="fas fa-edit"></i>
+                      <i class="fas fa-edit" aria-hidden="true"></i>
                     </button>
 
                     <!-- DELETE -->
@@ -51,14 +52,15 @@
                       type="button"
                       class="btn btn-danger btn-sm"
                       mdRipple
-                      title="Delete"
+                      title="Delete" [attr.aria-label]="'Delete user ' + user.username"
                       (click)="deleteById(user)"
                     >
-                      <i class="fas fa-trash"></i>
+                      <i class="fas fa-trash" aria-hidden="true"></i>
                     </button>
                   </td>
                 </tr>
                 }
+                <tr appTableState [loading]="loading" [empty]="!list.length" [colspan]="5" emptyMessage="No users found."></tr>
               </tbody>
             </table>
           </div>
@@ -70,10 +72,12 @@
 
 <!-- MODAL -->
 <ng-template #modalUsersList>
-  <div class="modal-header">
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
-  </div>
-  <div class="modal-body">
-    <app-users-details [user]="userEdit" (return)="returnDetails()"></app-users-details>
+  <div role="dialog" aria-modal="true" aria-label="User form">
+    <div class="modal-header">
+      <button type="button" class="btn-close" aria-label="Close" (click)="modalRef.close()"></button>
+    </div>
+    <div class="modal-body">
+      <app-users-details [user]="userEdit" (return)="returnDetails()"></app-users-details>
+    </div>
   </div>
 </ng-template>

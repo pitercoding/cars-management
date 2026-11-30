@@ -1,2 +1,7 @@
+<a class="visually-hidden-focusable" href="#main-content" (click)="skipToContent($event)">
+  Skip to main content
+</a>
 <app-menu></app-menu>
-<router-outlet></router-outlet>
+<main id="main-content" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>

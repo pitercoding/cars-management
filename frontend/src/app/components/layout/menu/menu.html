@@ -1,8 +1,8 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary position-relative">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary position-relative" aria-label="Main navigation">
   <div class="container-fluid">
     <!-- Logo -->
     <a class="navbar-brand d-flex align-items-center" routerLink="/">
-      <img src="/assets/images/logo-light.png" alt="System Logo" class="logo" />
+      <img src="/assets/images/logo-light.png" alt="Cars Management home" class="logo" />
     </a>
 
     <!-- Toggle button -->
@@ -10,10 +10,11 @@
       class="navbar-toggler"
       type="button"
       (click)="basicNavbar.toggle()"
-      aria-expanded="false"
+      aria-controls="navbarSupportedContent"
+      [attr.aria-expanded]="!basicNavbar.collapsed"
       aria-label="Toggle navigation"
     >
-      <i class="fas fa-bars"></i>
+      <i class="fas fa-bars" aria-hidden="true"></i>
     </button>
 
     <!-- Collapsible menu -->
@@ -26,31 +27,32 @@
       <!-- Left links -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/owners" routerLinkActive="active"> Owners </a>
+          <a class="nav-link" routerLink="/admin/owners" routerLinkActive="active" ariaCurrentWhenActive="page"> Owners </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/brands" routerLinkActive="active"> Brands </a>
+          <a class="nav-link" routerLink="/admin/brands" routerLinkActive="active" ariaCurrentWhenActive="page"> Brands </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/accessories" routerLinkActive="active"> Accessories </a>
+          <a class="nav-link" routerLink="/admin/accessories" routerLinkActive="active" ariaCurrentWhenActive="page"> Accessories </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/cars" routerLinkActive="active"> Cars </a>
+          <a class="nav-link" routerLink="/admin/cars" routerLinkActive="active" ariaCurrentWhenActive="page"> Cars </a>
         </li>
         @if (loginService.hasRole("ROLE_ADMIN")) {
         <li class="nav-item">
-          <a class="nav-link" routerLink="/admin/users" routerLinkActive="active"> Users </a>
+          <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page"> Users </a>
         </li>
         }
       </ul>
 
       <!-- Right links / buttons -->
       <div class="d-flex align-items-center menu-buttons">
-        <button type="button" class="btn btn-primary me-2 welcome-btn">
+        <!-- Informational only (not a control), so it is a plain element -->
+        <span class="btn btn-primary me-2 welcome-btn pe-none">
           Welcome, {{ user.username || 'Guest' }}
-        </button>
-        <a class="btn btn-dark px-3 me-2" role="button" (click)="changePassword()">Change Password</a>
-        <a class="btn btn-outline-secondary px-3" role="button" (click)="logout()"> Logout </a>
+        </span>
+        <button type="button" class="btn btn-dark px-3 me-2" (click)="changePassword()">Change Password</button>
+        <button type="button" class="btn btn-outline-secondary px-3" (click)="logout()"> Logout </button>
       </div>
     </div>
   </div>

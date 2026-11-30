@@ -1,6 +1,7 @@
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import Swal from 'sweetalert2';
+import { TableState } from '../../../shared/table-state/table-state';
 
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
 import { MdbRippleModule } from 'mdb-angular-ui-kit/ripple';
@@ -17,6 +18,7 @@ import { BrandService } from '../../../services/brand.service';
   imports: [
     MdbRippleModule,
     MdbModalModule,
+    TableState,
     MdbFormsModule,
     MdbValidationModule,
     BrandsDetails
@@ -27,6 +29,7 @@ import { BrandService } from '../../../services/brand.service';
 })
 export class BrandsList {
   list: Brand[] = [];
+  loading = true;
   brandEdit!: Brand;
 
   @ViewChild('modalBrandsList') modalBrandsList!: TemplateRef<any>;
@@ -40,9 +43,14 @@ export class BrandsList {
   }
 
   getAllBrands(): void {
+    this.loading = true;
     this.brandService.getAllBrands().subscribe({
-      next: (brands) => (this.list = brands),
+      next: (brands) => {
+        this.list = brands;
+        this.loading = false;
+      },
       error: (err) => {
+        this.loading = false;
         const msg = err.error?.message || 'Failed to retrieve the brand list.';
         Swal.fire('Error', msg, 'error');
       },

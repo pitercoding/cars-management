@@ -1,15 +1,18 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MdbFormsModule } from 'mdb-angular-ui-kit/forms';
 import { LoginService } from '../../../auth/services/login.service';
 import { Login } from '../../../auth/login';
+import { FieldError } from '../../../shared/forms/field-error';
+import { focusFirstInvalid } from '../../../shared/forms/focus-first-invalid';
+import { ValidationDirective } from '../../../shared/forms/validation.directive';
 import Swal from 'sweetalert2';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
-  imports: [MdbFormsModule, FormsModule],
+  imports: [MdbFormsModule, FormsModule, FieldError, ValidationDirective],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login.component.scss',
@@ -24,7 +27,12 @@ export class LoginComponent {
     this.loginService.removeToken();
   }
 
-  logon() {
+  logon(form: NgForm) {
+    if (form.invalid) {
+      focusFirstInvalid();
+      return;
+    }
+
     this.loginService.login(this.loginAttempt).subscribe({
       next: (token) => {
         if (token) {
