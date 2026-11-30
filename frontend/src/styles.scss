@@ -62,12 +62,26 @@ body {
    ACTIONS COLUMN
 ========================= */
 
-.actions-cell {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
+/* The actions stay on the right edge while the table scrolls sideways, so on a small
+   screen the Edit and Delete buttons are never hidden off-screen. */
+.table td.actions-cell,
+.table thead th.actions-cell-header {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  text-align: center;
   white-space: nowrap;
+  background-color: #fff;
+  box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.25);
+}
+
+.table thead th.actions-cell-header {
+  width: 1%;
+}
+
+/* Same stripe colour as .table-striped, because the sticky cell needs a solid background */
+.table-striped > tbody > tr:nth-of-type(odd) > td.actions-cell {
+  background-color: #f2f2f2;
 }
 
 .actions-cell .btn {
@@ -77,13 +91,8 @@ body {
   font-size: 0.9rem;
 }
 
-.actions-cell .btn-details {
-  padding: 0.25rem 0.5rem;
-}
-
-.table thead th.actions-cell-header {
-  text-align: center;
-  width: 1%;
+.actions-cell .btn + .btn {
+  margin-left: 0.25rem;
 }
 
 /* =========================
@@ -94,15 +103,10 @@ body {
   overflow-x: auto;
 }
 
-@media (max-width: 768px) {
-  .actions-cell {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .actions-cell .btn {
-    width: 100%;
-  }
+/* The pages use Bootstrap's fixed-width container, which is only 540px wide on a tablet
+   in portrait and cut the tables. It now fills the screen up to a comfortable maximum. */
+.container {
+  max-width: 1140px;
 }
 
 /* =========================

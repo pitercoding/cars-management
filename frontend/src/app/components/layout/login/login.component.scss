@@ -4,6 +4,8 @@
 
 .login-page {
   min-height: 100vh;
+  /* keeps the card off the screen edges on a phone */
+  padding: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
