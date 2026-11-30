@@ -22,9 +22,16 @@
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets",
+                "ignore": ["screenshots/**"]
+              }
+            ],
             "styles": ["src/styles.scss"],
-            "scripts": ["node_modules/chart.js/dist/chart.js"],
             "allowedCommonJsDependencies": ["sweetalert2"]
           },
           "configurations": {
@@ -32,8 +39,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2MB",
-                  "maximumError": "2.5MB"
+                  "maximumWarning": "1.1MB",
+                  "maximumError": "1.4MB"
                 },
                 {
                   "type": "anyComponentStyle",
