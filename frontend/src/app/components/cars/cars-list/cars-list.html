@@ -20,7 +20,7 @@
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">ID</th>
+                  <th scope="col" class="d-none d-sm-table-cell">ID</th>
                   <th scope="col">Name</th>
                   <th scope="col" class="d-none d-sm-table-cell">Model</th>
                   <th scope="col" class="d-none d-sm-table-cell">Manufacture Year</th>
@@ -31,7 +31,7 @@
               <tbody>
                 @for (car of list; track car.id) {
                   <tr>
-                    <td>{{ car.id }}</td>
+                    <td class="d-none d-sm-table-cell">{{ car.id }}</td>
                     <td>{{ car.name }}</td>
                     <td class="d-none d-sm-table-cell">{{ car.model }}</td>
                     <td class="d-none d-sm-table-cell">{{ car.manufactureYear }}</td>
