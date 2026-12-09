@@ -1,6 +1,8 @@
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import Swal from 'sweetalert2';
+import { PagedList } from '../../../shared/pager/paged-list';
+import { Pager } from '../../../shared/pager/pager';
 import { TableState } from '../../../shared/table-state/table-state';
 
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
@@ -19,6 +21,7 @@ import { BrandService } from '../../../services/brand.service';
     MdbRippleModule,
     MdbModalModule,
     TableState,
+    Pager,
     MdbFormsModule,
     MdbValidationModule,
     BrandsDetails,
@@ -28,8 +31,12 @@ import { BrandService } from '../../../services/brand.service';
   styleUrl: './brands-list.scss',
 })
 export class BrandsList {
-  list: Brand[] = [];
-  loading = true;
+  readonly paged = new PagedList<Brand>(
+    (page, size) => this.brandService.getBrandsPage(page, size),
+    (err) => {
+      Swal.fire('Error', err.error?.message || 'Failed to retrieve the brand list.', 'error');
+    },
+  );
   brandEdit!: Brand;
 
   @ViewChild('modalBrandsList') modalBrandsList!: TemplateRef<unknown>;
@@ -39,22 +46,7 @@ export class BrandsList {
   private brandService = inject(BrandService);
 
   constructor() {
-    this.getAllBrands();
-  }
-
-  getAllBrands(): void {
-    this.loading = true;
-    this.brandService.getAllBrands().subscribe({
-      next: (brands) => {
-        this.list = brands;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.loading = false;
-        const msg = err.error?.message || 'Failed to retrieve the brand list.';
-        Swal.fire('Error', msg, 'error');
-      },
-    });
+    this.paged.load(0);
   }
 
   new(): void {
@@ -78,7 +70,7 @@ export class BrandsList {
       if (result.isConfirmed) {
         this.brandService.deleteBrand(brand.id!).subscribe({
           next: () => {
-            this.list = this.list.filter((b) => b.id !== brand.id);
+            this.paged.reloadAfterRemoval();
             Swal.fire('Successfully deleted!', '', 'success');
           },
           error: (err) => {
@@ -91,7 +83,7 @@ export class BrandsList {
   }
 
   returnDetails(): void {
-    this.getAllBrands();
+    this.paged.reload();
     this.modalRef.close();
   }
 }

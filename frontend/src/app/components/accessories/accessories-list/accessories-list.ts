@@ -7,6 +7,8 @@ import { AccessoriesDetails } from '../accessories-details/accessories-details';
 import { Accessory } from '../../../models/accessory';
 import { AccessoryService } from '../../../services/accessory.service';
 import Swal from 'sweetalert2';
+import { PagedList } from '../../../shared/pager/paged-list';
+import { Pager } from '../../../shared/pager/pager';
 import { TableState } from '../../../shared/table-state/table-state';
 
 @Component({
@@ -16,6 +18,7 @@ import { TableState } from '../../../shared/table-state/table-state';
     MdbRippleModule,
     MdbModalModule,
     TableState,
+    Pager,
     MdbFormsModule,
     MdbValidationModule,
     AccessoriesDetails,
@@ -25,8 +28,12 @@ import { TableState } from '../../../shared/table-state/table-state';
   styleUrl: './accessories-list.scss',
 })
 export class AccessoriesList {
-  list: Accessory[] = [];
-  loading = true;
+  readonly paged = new PagedList<Accessory>(
+    (page, size) => this.accessoryService.getAccessoriesPage(page, size),
+    (err) => {
+      Swal.fire('Error', err.error?.message || 'Failed to retrieve the accessory list', 'error');
+    },
+  );
   accessoryEdit!: Accessory;
 
   @ViewChild('modalAccessoriesList') modalAccessoriesList!: TemplateRef<unknown>;
@@ -36,22 +43,7 @@ export class AccessoriesList {
   private accessoryService = inject(AccessoryService);
 
   constructor() {
-    this.getAllAccessories();
-  }
-
-  getAllAccessories(): void {
-    this.loading = true;
-    this.accessoryService.getAllAccessories().subscribe({
-      next: (accessories) => {
-        this.list = accessories.sort((a, b) => a.id! - b.id!);
-        this.loading = false;
-      },
-      error: (err) => {
-        this.loading = false;
-        const msg = err.error?.message || 'Failed to retrieve the accessory list';
-        Swal.fire('Error', msg, 'error');
-      },
-    });
+    this.paged.load(0);
   }
 
   new(): void {
@@ -75,7 +67,7 @@ export class AccessoriesList {
       if (result.isConfirmed) {
         this.accessoryService.deleteAccessory(accessory.id!).subscribe({
           next: () => {
-            this.list = this.list.filter((a) => a.id !== accessory.id);
+            this.paged.reloadAfterRemoval();
             Swal.fire('Successfully deleted!', '', 'success');
           },
           error: (err) => {
@@ -88,7 +80,7 @@ export class AccessoriesList {
   }
 
   returnDetails(): void {
-    this.getAllAccessories();
+    this.paged.reload();
     this.modalRef.close();
   }
 }

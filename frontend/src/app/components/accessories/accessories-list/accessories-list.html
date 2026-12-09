@@ -27,7 +27,7 @@
               </thead>
 
               <tbody>
-                @for (accessory of list; track accessory.id) {
+                @for (accessory of paged.items; track accessory.id) {
                   <tr>
                     <td>{{ accessory.id }}</td>
                     <td>{{ accessory.name }}</td>
@@ -62,14 +62,22 @@
                 }
                 <tr
                   appTableState
-                  [loading]="loading"
-                  [empty]="!list.length"
+                  [loading]="paged.loading"
+                  [empty]="!paged.items.length"
                   [colspan]="3"
                   emptyMessage="No accessories registered yet."
                 ></tr>
               </tbody>
             </table>
           </div>
+
+          <!-- PAGINATION -->
+          <app-pager
+            [list]="paged"
+            singular="accessory"
+            plural="accessories"
+            label="Accessories pages"
+          />
         </div>
       </div>
     </div>

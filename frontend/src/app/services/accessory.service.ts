@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Accessory } from '../models/accessory';
+import { Page } from '../models/page';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -13,6 +14,11 @@ export class AccessoryService {
 
   getAllAccessories(): Observable<Accessory[]> {
     return this.http.get<Accessory[]>(`${this.apiUrl}`);
+  }
+
+  /** One page, ordered by id. The backend limits the page size to 100. */
+  getAccessoriesPage(page: number, size: number): Observable<Page<Accessory>> {
+    return this.http.get<Page<Accessory>>(this.apiUrl, { params: { page, size } });
   }
 
   getAccessoryById(id: number): Observable<Accessory> {

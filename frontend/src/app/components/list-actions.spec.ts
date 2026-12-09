@@ -10,6 +10,7 @@ import { OwnerService } from '../services/owner.service';
 import { AccessoryService } from '../services/accessory.service';
 import { UserService } from '../auth/services/user.service';
 import { LoginService } from '../auth/services/login.service';
+import { pageOf } from '../shared/pager/page-of';
 
 /**
  * Deleting a record from the owners, accessories and users lists: the user must confirm,
@@ -36,14 +37,16 @@ const cases: DeleteCase[] = [
     keptText: 'Tripa Seca',
     deleteSpy: () => currentDelete,
     provide: (remove$) => {
-      const spy = jasmine.createSpyObj('OwnerService', ['getAllOwners', 'deleteOwner']);
-      spy.getAllOwners.and.returnValue(
-        of([
-          { id: 1, fullName: 'Racha Cuca', dateOfBirth: '1990-05-01', driversLicense: 'L-1' },
-          { id: 2, fullName: 'Tripa Seca', dateOfBirth: '1988-03-04', driversLicense: 'L-2' },
-        ]),
-      );
+      const spy = jasmine.createSpyObj('OwnerService', ['getOwnersPage', 'deleteOwner']);
+      const rows = [
+        { id: 1, fullName: 'Racha Cuca', dateOfBirth: '1990-05-01', driversLicense: 'L-1' },
+        { id: 2, fullName: 'Tripa Seca', dateOfBirth: '1988-03-04', driversLicense: 'L-2' },
+      ];
       spy.deleteOwner.and.returnValue(remove$);
+      // Once a deletion was requested, the server no longer lists the first row.
+      spy.getOwnersPage.and.callFake(() =>
+        of(pageOf(spy.deleteOwner.calls.count() ? rows.slice(1) : rows)),
+      );
       currentDelete = spy.deleteOwner;
       return [{ provide: OwnerService, useValue: spy }];
     },
@@ -56,16 +59,18 @@ const cases: DeleteCase[] = [
     deleteSpy: () => currentDelete,
     provide: (remove$) => {
       const spy = jasmine.createSpyObj('AccessoryService', [
-        'getAllAccessories',
+        'getAccessoriesPage',
         'deleteAccessory',
       ]);
-      spy.getAllAccessories.and.returnValue(
-        of([
-          { id: 1, name: 'Sunroof' },
-          { id: 2, name: 'Leather seats' },
-        ]),
-      );
+      const rows = [
+        { id: 1, name: 'Sunroof' },
+        { id: 2, name: 'Leather seats' },
+      ];
       spy.deleteAccessory.and.returnValue(remove$);
+      // Once a deletion was requested, the server no longer lists the first row.
+      spy.getAccessoriesPage.and.callFake(() =>
+        of(pageOf(spy.deleteAccessory.calls.count() ? rows.slice(1) : rows)),
+      );
       currentDelete = spy.deleteAccessory;
       return [{ provide: AccessoryService, useValue: spy }];
     },
@@ -77,14 +82,16 @@ const cases: DeleteCase[] = [
     keptText: 'poucas.trancas',
     deleteSpy: () => currentDelete,
     provide: (remove$) => {
-      const users = jasmine.createSpyObj('UserService', ['getAllUsers', 'deleteUser']);
-      users.getAllUsers.and.returnValue(
-        of([
-          { id: 1, fullName: 'Alma Negra', username: 'alma.negra', role: 'ROLE_STANDARD_USER' },
-          { id: 2, fullName: 'Poucas Trancas', username: 'poucas.trancas', role: 'ROLE_ADMIN' },
-        ]),
-      );
+      const users = jasmine.createSpyObj('UserService', ['getUsersPage', 'deleteUser']);
+      const rows = [
+        { id: 1, fullName: 'Alma Negra', username: 'alma.negra', role: 'ROLE_STANDARD_USER' },
+        { id: 2, fullName: 'Poucas Trancas', username: 'poucas.trancas', role: 'ROLE_ADMIN' },
+      ];
       users.deleteUser.and.returnValue(remove$);
+      // Once a deletion was requested, the server no longer lists the first row.
+      users.getUsersPage.and.callFake(() =>
+        of(pageOf(users.deleteUser.calls.count() ? rows.slice(1) : rows)),
+      );
       currentDelete = users.deleteUser;
       const login = jasmine.createSpyObj('LoginService', ['hasRole']);
       login.hasRole.and.returnValue(true);
@@ -167,7 +174,7 @@ for (const spec of cases) {
 
 describe('UsersList access control', () => {
   it('sends a user without the admin role away and never loads the users', async () => {
-    const users = jasmine.createSpyObj('UserService', ['getAllUsers']);
+    const users = jasmine.createSpyObj('UserService', ['getUsersPage']);
     const login = jasmine.createSpyObj('LoginService', ['hasRole']);
     login.hasRole.and.returnValue(false);
     TestBed.configureTestingModule({
@@ -185,7 +192,7 @@ describe('UsersList access control', () => {
     await Promise.resolve();
 
     expect(login.hasRole).toHaveBeenCalledWith('ROLE_ADMIN');
-    expect(users.getAllUsers).not.toHaveBeenCalled();
+    expect(users.getUsersPage).not.toHaveBeenCalled();
     expect(fire).toHaveBeenCalledWith(
       'Access Denied',
       'You do not have permission to access this page.',

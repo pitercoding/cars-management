@@ -28,7 +28,7 @@
               </thead>
 
               <tbody>
-                @for (brand of list; track brand.id) {
+                @for (brand of paged.items; track brand.id) {
                   <tr>
                     <td>{{ brand.id }}</td>
                     <td>{{ brand.name }}</td>
@@ -64,14 +64,17 @@
                 }
                 <tr
                   appTableState
-                  [loading]="loading"
-                  [empty]="!list.length"
+                  [loading]="paged.loading"
+                  [empty]="!paged.items.length"
                   [colspan]="4"
                   emptyMessage="No brands registered yet."
                 ></tr>
               </tbody>
             </table>
           </div>
+
+          <!-- PAGINATION -->
+          <app-pager [list]="paged" singular="brand" plural="brands" label="Brands pages" />
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@
               </thead>
 
               <tbody>
-                @for (owner of list; track owner.id) {
+                @for (owner of paged.items; track owner.id) {
                   <tr>
                     <td>{{ owner.id }}</td>
                     <td>{{ owner.fullName }}</td>
@@ -66,14 +66,17 @@
                 }
                 <tr
                   appTableState
-                  [loading]="loading"
-                  [empty]="!list.length"
+                  [loading]="paged.loading"
+                  [empty]="!paged.items.length"
                   [colspan]="5"
                   emptyMessage="No owners registered yet."
                 ></tr>
               </tbody>
             </table>
           </div>
+
+          <!-- PAGINATION -->
+          <app-pager [list]="paged" singular="owner" plural="owners" label="Owners pages" />
         </div>
       </div>
     </div>

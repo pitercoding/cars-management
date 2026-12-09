@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Brand } from '../models/brand';
+import { Page } from '../models/page';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -13,6 +14,11 @@ export class BrandService {
 
   getAllBrands(): Observable<Brand[]> {
     return this.http.get<Brand[]>(`${this.apiUrl}`);
+  }
+
+  /** One page, ordered by id. The backend limits the page size to 100. */
+  getBrandsPage(page: number, size: number): Observable<Page<Brand>> {
+    return this.http.get<Page<Brand>>(this.apiUrl, { params: { page, size } });
   }
 
   getBrandById(id: number): Observable<Brand> {

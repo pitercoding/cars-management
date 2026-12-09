@@ -6,6 +6,8 @@ import com.cars.backend.entity.Owner;
 import com.cars.backend.exception.ConflictException;
 import com.cars.backend.repository.OwnerRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +93,12 @@ public class OwnerService {
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
+    }
+
+    /** Optional paginated listing, ordered by id (see {@link Paging}). */
+    public PagedModel<OwnerResponseDTO> getOwnersPage(int page, int size) {
+        return new PagedModel<>(ownerRepository.findAll(Paging.of(page, size, Sort.by(Owner::getId)))
+                .map(this::toResponseDTO));
     }
 
     public OwnerResponseDTO getOwnerById(Long id) {

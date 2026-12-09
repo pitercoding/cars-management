@@ -5,6 +5,8 @@ import com.cars.backend.dto.BrandResponseDTO;
 import com.cars.backend.entity.Brand;
 import com.cars.backend.repository.BrandRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,6 +62,12 @@ public class BrandService {
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
+    }
+
+    /** Optional paginated listing, ordered by id (see {@link Paging}). */
+    public PagedModel<BrandResponseDTO> getBrandsPage(int page, int size) {
+        return new PagedModel<>(brandRepository.findAll(Paging.of(page, size, Sort.by(Brand::getId)))
+                .map(this::toResponseDTO));
     }
 
     public BrandResponseDTO getBrandById(Long id) {

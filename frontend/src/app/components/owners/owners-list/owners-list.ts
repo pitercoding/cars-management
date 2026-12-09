@@ -8,6 +8,8 @@ import { OwnersDetails } from '../owners-details/owners-details';
 import { Owner } from '../../../models/owner';
 import { OwnerService } from '../../../services/owner.service';
 import Swal from 'sweetalert2';
+import { PagedList } from '../../../shared/pager/paged-list';
+import { Pager } from '../../../shared/pager/pager';
 import { TableState } from '../../../shared/table-state/table-state';
 
 @Component({
@@ -18,6 +20,7 @@ import { TableState } from '../../../shared/table-state/table-state';
     MdbRippleModule,
     MdbModalModule,
     TableState,
+    Pager,
     MdbFormsModule,
     MdbValidationModule,
     OwnersDetails,
@@ -27,8 +30,12 @@ import { TableState } from '../../../shared/table-state/table-state';
   styleUrl: './owners-list.scss',
 })
 export class OwnersList {
-  list: Owner[] = [];
-  loading = true;
+  readonly paged = new PagedList<Owner>(
+    (page, size) => this.ownerService.getOwnersPage(page, size),
+    () => {
+      Swal.fire('Failed to retrieve the owner list.', '', 'error');
+    },
+  );
   ownerEdit!: Owner;
 
   @ViewChild('modalOwnersList') modalOwnersList!: TemplateRef<unknown>;
@@ -38,21 +45,7 @@ export class OwnersList {
   private ownerService = inject(OwnerService);
 
   constructor() {
-    this.getAllOwners();
-  }
-
-  getAllOwners(): void {
-    this.loading = true;
-    this.ownerService.getAllOwners().subscribe({
-      next: (owners) => {
-        this.list = owners;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        Swal.fire('Failed to retrieve the owner list.', '', 'error');
-      },
-    });
+    this.paged.load(0);
   }
 
   new(): void {
@@ -76,7 +69,7 @@ export class OwnersList {
       if (result.isConfirmed) {
         this.ownerService.deleteOwner(owner.id!).subscribe({
           next: () => {
-            this.list = this.list.filter((b) => b.id !== owner.id);
+            this.paged.reloadAfterRemoval();
             Swal.fire('Successfully deleted!', '', 'success');
           },
           error: () => Swal.fire('Failed to delete this owner.', '', 'error'),
@@ -86,7 +79,7 @@ export class OwnersList {
   }
 
   returnDetails(): void {
-    this.getAllOwners();
+    this.paged.reload();
     this.modalRef.close();
   }
 }

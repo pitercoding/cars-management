@@ -4,6 +4,8 @@ import com.cars.backend.config.DemoAccount;
 import com.cars.backend.exception.DemoAccountRestrictedException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,6 +76,12 @@ public class UserService {
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
+    }
+
+    /** Optional paginated listing, ordered by id (see {@link com.cars.backend.service.Paging}). */
+    public PagedModel<UserResponseDTO> getUsersPage(int page, int size) {
+        return new PagedModel<>(userRepository.findAll(com.cars.backend.service.Paging.of(page, size, Sort.by(User::getId)))
+                .map(this::toResponseDTO));
     }
 
     public UserResponseDTO getUserById(Long id) {

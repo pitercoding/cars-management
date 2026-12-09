@@ -111,4 +111,15 @@ class OpenApiDocsTest {
                 .andExpect(jsonPath("$.paths['/api/cars'].get.parameters[?(@.name=='size')]").isNotEmpty())
                 .andExpect(jsonPath("$.paths['/api/cars'].get.parameters[?(@.name=='size' && @.required == true)]").isEmpty());
     }
+
+    @Test
+    void everyListingDocumentsTheOptionalPaginationParameters() throws Exception {
+        for (String path : new String[]{"/api/brands", "/api/owners", "/api/accessories", "/api/users"}) {
+            mockMvc.perform(get("/v3/api-docs"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.paths['" + path + "'].get.parameters[?(@.name=='page')]").isNotEmpty())
+                    .andExpect(jsonPath("$.paths['" + path + "'].get.parameters[?(@.name=='page' && @.required == true)]").isEmpty())
+                    .andExpect(jsonPath("$.paths['" + path + "'].get.parameters[?(@.name=='size')]").isNotEmpty());
+        }
+    }
 }

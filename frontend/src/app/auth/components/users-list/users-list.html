@@ -29,7 +29,7 @@
               </thead>
 
               <tbody>
-                @for (user of list; track user.id) {
+                @for (user of paged.items; track user.id) {
                   <tr>
                     <td>{{ user.id }}</td>
                     <td>{{ user.fullName }}</td>
@@ -66,14 +66,17 @@
                 }
                 <tr
                   appTableState
-                  [loading]="loading"
-                  [empty]="!list.length"
+                  [loading]="paged.loading"
+                  [empty]="!paged.items.length"
                   [colspan]="5"
                   emptyMessage="No users found."
                 ></tr>
               </tbody>
             </table>
           </div>
+
+          <!-- PAGINATION -->
+          <app-pager [list]="paged" singular="user" plural="users" label="Users pages" />
         </div>
       </div>
     </div>

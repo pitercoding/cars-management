@@ -1,6 +1,8 @@
 import { Component, inject, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import Swal from 'sweetalert2';
+import { PagedList } from '../../../shared/pager/paged-list';
+import { Pager } from '../../../shared/pager/pager';
 import { TableState } from '../../../shared/table-state/table-state';
 
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
@@ -19,6 +21,7 @@ import { CarService } from '../../../services/car.service';
     MdbRippleModule,
     MdbModalModule,
     TableState,
+    Pager,
     MdbFormsModule,
     MdbValidationModule,
     CarsDetails,
@@ -28,16 +31,14 @@ import { CarService } from '../../../services/car.service';
   styleUrls: ['./cars-list.scss'],
 })
 export class CarsList {
-  list: Car[] = [];
-  loading = true;
+  readonly paged = new PagedList<Car>(
+    (page, size) => this.carService.getCarsPage(page, size),
+    (err) => {
+      Swal.fire('Error', err.error?.message || 'Failed to retrieve the car list.', 'error');
+    },
+  );
   carEdit: Car = new Car();
   expandedCarId: number | null = null;
-
-  // Pagination: the backend sends one page at a time (zero-based page number).
-  readonly pageSize = 10;
-  page = 0;
-  totalPages = 0;
-  totalElements = 0;
 
   @ViewChild('modalCarsList') modalCarsList!: TemplateRef<unknown>;
   modalRef!: MdbModalRef<unknown>;
@@ -53,41 +54,8 @@ export class CarsList {
   // LOAD
   // ======================
   loadPage(page: number): void {
-    this.loading = true;
-    this.list = [];
     this.expandedCarId = null;
-    this.carService.getCarsPage(page, this.pageSize).subscribe({
-      next: (result) => {
-        const { number, totalPages, totalElements } = result.page;
-        // The page can vanish when cars were deleted meanwhile: show the last one instead.
-        if (!result.content.length && number > 0 && totalPages > 0) {
-          this.loadPage(totalPages - 1);
-          return;
-        }
-        this.list = result.content;
-        this.page = number;
-        this.totalPages = totalPages;
-        this.totalElements = totalElements;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.loading = false;
-        const msg = err.error?.message || 'Failed to retrieve the car list.';
-        Swal.fire('Error', msg, 'error');
-      },
-    });
-  }
-
-  previousPage(): void {
-    if (this.page > 0 && !this.loading) {
-      this.loadPage(this.page - 1);
-    }
-  }
-
-  nextPage(): void {
-    if (this.page < this.totalPages - 1 && !this.loading) {
-      this.loadPage(this.page + 1);
-    }
+    this.paged.load(page);
   }
 
   // ======================
@@ -120,7 +88,7 @@ export class CarsList {
 
   returnDetails(car: Car | undefined): void {
     if (car) {
-      this.loadPage(this.page);
+      this.loadPage(this.paged.page);
     }
     this.modalRef.close();
   }
@@ -177,8 +145,8 @@ export class CarsList {
     this.carService.deleteCar(car.id).subscribe({
       next: () => {
         // Reload so the page fills up again; if it was the last car of the last page, step back.
-        const onlyOneLeft = this.list.length === 1 && this.page > 0;
-        this.loadPage(onlyOneLeft ? this.page - 1 : this.page);
+        this.expandedCarId = null;
+        this.paged.reloadAfterRemoval();
         Swal.fire('Deleted!', 'Car deleted successfully.', 'success');
       },
       error: (err) => {
