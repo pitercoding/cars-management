@@ -21,7 +21,7 @@ public class JwtServiceGenerator {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    private static final long TOKEN_EXPIRATION_MS = 1000 * 60 * 60; // 1 hora
+    private static final long TOKEN_EXPIRATION_MS = 1000 * 60 * 60; // one hour
 
     public String generateToken(User user) {
         return Jwts.builder()
