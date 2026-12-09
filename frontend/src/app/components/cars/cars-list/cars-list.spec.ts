@@ -94,7 +94,7 @@ describe('CarsList', () => {
     expect(text()).toContain('Toyota');
   });
 
-  it('hides model and year columns on small screens and shows them in the details instead', () => {
+  it('hides id, model and year columns on small screens and shows model and year in the details instead', () => {
     create([withOwner]);
 
     const hiddenOnSmall = (selector: string) =>
@@ -104,6 +104,7 @@ describe('CarsList', () => {
     const headers = Array.from(fixture.nativeElement.querySelectorAll('thead th')) as HTMLElement[];
     const header = (name: string) => headers.find((th) => th.textContent?.trim() === name)!;
 
+    expect(header('ID').classList).toContain('d-none');
     expect(header('Model').classList).toContain('d-none');
     expect(header('Manufacture Year').classList).toContain('d-none');
     expect(header('Name').classList).not.toContain('d-none');

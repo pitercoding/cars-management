@@ -96,11 +96,17 @@ body {
   margin-left: 0.25rem;
 }
 
-/* Touch screens: the icon buttons grow to the 44px that fingers need */
+/* Touch screens: the icon buttons grow to the 44px that fingers need, and the cells use
+   less side padding so the key columns fit next to the (sticky) actions column. */
 @media (max-width: 575.98px) {
   .actions-cell .btn {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .table > :not(caption) > * > * {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 }
 
