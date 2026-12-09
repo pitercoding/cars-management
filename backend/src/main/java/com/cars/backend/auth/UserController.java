@@ -1,5 +1,6 @@
 package com.cars.backend.auth;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,7 @@ public class UserController {
     }
 
     // ========== CREATE ==========
+    @Operation(summary = "Create a user (admin only)")
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<UserResponseDTO> postUser(@Valid @RequestBody UserRequestDTO dto) {
@@ -30,12 +32,14 @@ public class UserController {
     }
 
     // ========== READ ==========
+    @Operation(summary = "List all users (admin only)")
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public List<UserResponseDTO> getAllUsers() {
         return userService.getAllUsers();
     }
 
+    @Operation(summary = "Get a user by id (admin only)")
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public UserResponseDTO getUserById(@PathVariable Long id) {
@@ -43,6 +47,7 @@ public class UserController {
     }
 
     // ========== UPDATE ==========
+    @Operation(summary = "Update a user (admin only)")
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public UserResponseDTO updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequestDTO dto) {
@@ -50,6 +55,7 @@ public class UserController {
     }
 
     // ========== DELETE ==========
+    @Operation(summary = "Delete a user (admin only)")
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
@@ -58,6 +64,7 @@ public class UserController {
     }
 
     // ========== PASSWORD ==========
+    @Operation(summary = "Change your own password")
     @PutMapping("/me/password")
     public ResponseEntity<Void> updateMyPassword(
             @Valid @RequestBody ChangePasswordDTO dto,

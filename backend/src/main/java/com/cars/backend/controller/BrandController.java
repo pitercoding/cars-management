@@ -1,5 +1,6 @@
 package com.cars.backend.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import com.cars.backend.dto.BrandRequestDTO;
 import com.cars.backend.dto.BrandResponseDTO;
 import com.cars.backend.service.BrandService;
@@ -23,6 +24,7 @@ public class BrandController {
     }
 
     // ========== CREATE ==========
+    @Operation(summary = "Create a brand")
     @PostMapping
     public ResponseEntity<BrandResponseDTO> postBrand(@Valid @RequestBody BrandRequestDTO brand) {
         BrandResponseDTO savedBrand = brandService.postBrand(brand);
@@ -30,23 +32,27 @@ public class BrandController {
     }
 
     // ========== READ ==========
+    @Operation(summary = "List all brands")
     @GetMapping
     public List<BrandResponseDTO> getAllBrands() {
         return brandService.getAllBrands();
     }
 
+    @Operation(summary = "Get a brand by id")
     @GetMapping("/{id}")
     public BrandResponseDTO getBrandById(@PathVariable Long id) {
         return brandService.getBrandById(id);
     }
 
     // ========== UPDATE ==========
+    @Operation(summary = "Update a brand")
     @PutMapping("/{id}")
     public BrandResponseDTO updateBrand(@PathVariable Long id, @Valid @RequestBody BrandRequestDTO brand) {
         return brandService.updateBrand(brand, id);
     }
 
     // ========== DELETE ==========
+    @Operation(summary = "Delete a brand")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBrand(@PathVariable Long id) {
         brandService.deleteBrand(id);
