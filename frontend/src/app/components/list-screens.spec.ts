@@ -9,6 +9,7 @@ import { OwnerService } from '../services/owner.service';
 import { AccessoryService } from '../services/accessory.service';
 import { UserService } from '../auth/services/user.service';
 import { LoginService } from '../auth/services/login.service';
+import { pageOf } from '../shared/pager/page-of';
 
 /**
  * Owners, accessories and users share the same list behavior: a loading row, an empty
@@ -33,8 +34,8 @@ const cases: ListCase[] = [
     sampleRecord: { id: 1, fullName: 'Ann Lee', dateOfBirth: '1990-05-01', driversLicense: 'L-1' },
     sampleText: 'Ann Lee',
     provide: (response$) => {
-      const spy = jasmine.createSpyObj('OwnerService', ['getAllOwners']);
-      spy.getAllOwners.and.returnValue(response$);
+      const spy = jasmine.createSpyObj('OwnerService', ['getOwnersPage']);
+      spy.getOwnersPage.and.returnValue(response$);
       return [{ provide: OwnerService, useValue: spy }];
     },
   },
@@ -45,8 +46,8 @@ const cases: ListCase[] = [
     sampleRecord: { id: 1, name: 'Sunroof' },
     sampleText: 'Sunroof',
     provide: (response$) => {
-      const spy = jasmine.createSpyObj('AccessoryService', ['getAllAccessories']);
-      spy.getAllAccessories.and.returnValue(response$);
+      const spy = jasmine.createSpyObj('AccessoryService', ['getAccessoriesPage']);
+      spy.getAccessoriesPage.and.returnValue(response$);
       return [{ provide: AccessoryService, useValue: spy }];
     },
   },
@@ -57,8 +58,8 @@ const cases: ListCase[] = [
     sampleRecord: { id: 1, fullName: 'Jane Doe', username: 'jane', role: 'ROLE_ADMIN' },
     sampleText: 'jane',
     provide: (response$) => {
-      const users = jasmine.createSpyObj('UserService', ['getAllUsers']);
-      users.getAllUsers.and.returnValue(response$);
+      const users = jasmine.createSpyObj('UserService', ['getUsersPage']);
+      users.getUsersPage.and.returnValue(response$);
       const login = jasmine.createSpyObj('LoginService', ['hasRole']);
       login.hasRole.and.returnValue(true); // the users screen is admin only
       return [
@@ -72,7 +73,7 @@ const cases: ListCase[] = [
 for (const spec of cases) {
   describe(`${spec.label} states`, () => {
     let fixture: ComponentFixture<unknown>;
-    let response$: Subject<object[]>;
+    let response$: Subject<unknown>;
 
     const text = () => fixture.nativeElement.textContent as string;
     const dataRows = () =>
@@ -84,7 +85,7 @@ for (const spec of cases) {
     }
 
     beforeEach(() => {
-      response$ = new Subject<object[]>();
+      response$ = new Subject<unknown>();
       TestBed.configureTestingModule({ providers: spec.provide(response$) });
       spyOn(Swal, 'fire').and.returnValue(Promise.resolve({} as SweetAlertResult));
     });
@@ -99,7 +100,7 @@ for (const spec of cases) {
     it('shows the empty message when there is nothing to list', () => {
       create();
 
-      response$.next([]);
+      response$.next(pageOf([]));
       fixture.detectChanges();
 
       expect(text()).not.toContain('Loading...');
@@ -109,13 +110,24 @@ for (const spec of cases) {
     it('lists the records and hides the status row', () => {
       create();
 
-      response$.next([spec.sampleRecord]);
+      response$.next(pageOf([spec.sampleRecord]));
       fixture.detectChanges();
 
       expect(dataRows().length).toBe(1);
       expect(text()).toContain(spec.sampleText);
       expect(text()).not.toContain('Loading...');
       expect(text()).not.toContain(spec.emptyMessage);
+    });
+
+    it('shows the total and a pager when the records span several pages', () => {
+      create();
+
+      response$.next(pageOf([spec.sampleRecord], 0, 3, 25));
+      fixture.detectChanges();
+
+      expect(text()).toContain('25 ');
+      expect(text()).toContain('Page 1 of 3');
+      expect(fixture.nativeElement.querySelector('nav button')).not.toBeNull();
     });
 
     it('describes the table and its columns for assistive technology', () => {

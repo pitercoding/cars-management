@@ -5,6 +5,8 @@ import com.cars.backend.dto.AccessoryResponseDTO;
 import com.cars.backend.entity.Accessory;
 import com.cars.backend.repository.AccessoryRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +61,12 @@ public class AccessoryService {
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
+    }
+
+    /** Optional paginated listing, ordered by id (see {@link Paging}). */
+    public PagedModel<AccessoryResponseDTO> getAccessoriesPage(int page, int size) {
+        return new PagedModel<>(accessoryRepository.findAll(Paging.of(page, size, Sort.by(Accessory::getId)))
+                .map(this::toResponseDTO));
     }
 
     public AccessoryResponseDTO getAccessoryById(Long id) {

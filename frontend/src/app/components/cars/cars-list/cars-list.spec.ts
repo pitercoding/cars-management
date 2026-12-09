@@ -194,7 +194,7 @@ describe('CarsList', () => {
       fixture.detectChanges();
 
       expect(carServiceSpy.getCarsPage.calls.mostRecent().args).toEqual([1, 10]);
-      expect(fixture.componentInstance.page).toBe(1);
+      expect(fixture.componentInstance.paged.page).toBe(1);
       expect(text()).toContain('Page 2 of 2');
     });
 
@@ -238,7 +238,7 @@ describe('CarsList', () => {
 
       expect(carServiceSpy.deleteCar).toHaveBeenCalledWith(2);
       expect(carServiceSpy.getCarsPage).toHaveBeenCalledTimes(2);
-      expect(fixture.componentInstance.list).toEqual([]);
+      expect(fixture.componentInstance.paged.items).toEqual([]);
     });
 
     it('steps back a page when the last car of the last page is deleted', async () => {
@@ -265,7 +265,7 @@ describe('CarsList', () => {
       await fixture.whenStable();
 
       expect(carServiceSpy.deleteCar).not.toHaveBeenCalled();
-      expect(fixture.componentInstance.list.length).toBe(1);
+      expect(fixture.componentInstance.paged.items.length).toBe(1);
     });
   });
 });

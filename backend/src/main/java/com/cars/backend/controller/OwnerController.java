@@ -1,6 +1,9 @@
 package com.cars.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import org.springframework.data.web.PagedModel;
 import com.cars.backend.dto.OwnerRequestDTO;
 import com.cars.backend.dto.OwnerResponseDTO;
 import com.cars.backend.service.OwnerService;
@@ -32,10 +35,25 @@ public class OwnerController {
     }
 
     // ========== READ ==========
-    @Operation(summary = "List all owners")
+    @Operation(summary = "List all owners",
+            description = "Without parameters, returns every owner as an array. With the optional `page` "
+                    + "parameter it returns one page instead (ordered by id): an object with `content` "
+                    + "and `page` (size, number, totalElements, totalPages).")
+    @Parameter(name = "page", in = ParameterIn.QUERY, required = false,
+            description = "Zero-based page number. Setting it turns on pagination")
+    @Parameter(name = "size", in = ParameterIn.QUERY, required = false,
+            description = "Page size, from 1 to 100 (default 10). Only used together with `page`")
     @GetMapping
     public List<OwnerResponseDTO> getAllOwners() {
         return ownerService.getAllOwners();
+    }
+
+    // Optional pagination: GET /api/owners?page=0&size=10 (the plain GET still returns the full list).
+    @Operation(hidden = true) // documented together with getAllOwners: OpenAPI allows one GET per path
+    @GetMapping(params = "page")
+    public PagedModel<OwnerResponseDTO> getOwnersPage(@Parameter(description = "Zero-based page number") @RequestParam int page,
+                                           @Parameter(description = "Page size, from 1 to 100 (default 10)") @RequestParam(defaultValue = "10") int size) {
+        return ownerService.getOwnersPage(page, size);
     }
 
     @Operation(summary = "Get an owner by id")

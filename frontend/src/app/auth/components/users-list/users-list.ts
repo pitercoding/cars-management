@@ -7,6 +7,8 @@ import { UsersDetails } from '../users-details/users-details';
 import { User } from '../../user';
 import { UserService } from '../../services/user.service';
 import Swal from 'sweetalert2';
+import { PagedList } from '../../../shared/pager/paged-list';
+import { Pager } from '../../../shared/pager/pager';
 import { TableState } from '../../../shared/table-state/table-state';
 import { LoginService } from '../../services/login.service';
 import { Router } from '@angular/router';
@@ -18,6 +20,7 @@ import { Router } from '@angular/router';
     MdbRippleModule,
     MdbModalModule,
     TableState,
+    Pager,
     MdbFormsModule,
     MdbValidationModule,
     UsersDetails,
@@ -27,8 +30,12 @@ import { Router } from '@angular/router';
   styleUrls: ['./users-list.scss'],
 })
 export class UsersList {
-  list: User[] = [];
-  loading = true;
+  readonly paged = new PagedList<User>(
+    (page, size) => this.userService.getUsersPage(page, size),
+    (err) => {
+      Swal.fire('Error', err.error?.message || 'Failed to retrieve the user list.', 'error');
+    },
+  );
   userEdit!: User;
 
   @ViewChild('modalUsersList') modalUsersList!: TemplateRef<unknown>;
@@ -47,22 +54,7 @@ export class UsersList {
       return;
     }
 
-    this.getAllUsers();
-  }
-
-  getAllUsers(): void {
-    this.loading = true;
-    this.userService.getAllUsers().subscribe({
-      next: (users) => {
-        this.list = users;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.loading = false;
-        const msg = err.error?.message || 'Failed to retrieve the user list.';
-        Swal.fire('Error', msg, 'error');
-      },
-    });
+    this.paged.load(0);
   }
 
   new(): void {
@@ -87,7 +79,7 @@ export class UsersList {
       if (result.isConfirmed) {
         this.userService.deleteUser(user.id!).subscribe({
           next: () => {
-            this.list = this.list.filter((u) => u.id !== user.id);
+            this.paged.reloadAfterRemoval();
             Swal.fire('Successfully deleted!', '', 'success');
           },
           error: (err) => {
@@ -100,7 +92,7 @@ export class UsersList {
   }
 
   returnDetails(): void {
-    this.getAllUsers();
+    this.paged.reload();
     this.modalRef.close();
   }
 }

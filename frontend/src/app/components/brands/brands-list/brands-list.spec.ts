@@ -4,11 +4,13 @@ import Swal, { SweetAlertResult } from 'sweetalert2';
 import { BrandsList } from './brands-list';
 import { Brand } from '../../../models/brand';
 import { BrandService } from '../../../services/brand.service';
+import { Page } from '../../../models/page';
+import { pageOf } from '../../../shared/pager/page-of';
 
 describe('BrandsList states', () => {
   let fixture: ComponentFixture<BrandsList>;
   let brandServiceSpy: jasmine.SpyObj<BrandService>;
-  let response$: Subject<Brand[]>;
+  let response$: Subject<Page<Brand>>;
 
   const text = () => fixture.nativeElement.textContent as string;
   const dataRows = () =>
@@ -20,9 +22,9 @@ describe('BrandsList states', () => {
   }
 
   beforeEach(() => {
-    brandServiceSpy = jasmine.createSpyObj('BrandService', ['getAllBrands']);
-    response$ = new Subject<Brand[]>();
-    brandServiceSpy.getAllBrands.and.returnValue(response$);
+    brandServiceSpy = jasmine.createSpyObj('BrandService', ['getBrandsPage']);
+    response$ = new Subject<Page<Brand>>();
+    brandServiceSpy.getBrandsPage.and.returnValue(response$);
 
     TestBed.configureTestingModule({
       providers: [{ provide: BrandService, useValue: brandServiceSpy }],
@@ -41,7 +43,7 @@ describe('BrandsList states', () => {
   it('shows an empty message when there are no brands', () => {
     create();
 
-    response$.next([]);
+    response$.next(pageOf<Brand>([]));
     fixture.detectChanges();
 
     expect(text()).not.toContain('Loading...');
@@ -51,10 +53,12 @@ describe('BrandsList states', () => {
   it('lists the brands and hides the status row when there is data', () => {
     create();
 
-    response$.next([
-      { id: 1, name: 'Toyota', taxIdentificationNumber: 'T-1' } as Brand,
-      { id: 2, name: 'Ford', taxIdentificationNumber: 'F-1' } as Brand,
-    ]);
+    response$.next(
+      pageOf([
+        { id: 1, name: 'Toyota', taxIdentificationNumber: 'T-1' } as Brand,
+        { id: 2, name: 'Ford', taxIdentificationNumber: 'F-1' } as Brand,
+      ]),
+    );
     fixture.detectChanges();
 
     expect(dataRows().length).toBe(2);
@@ -64,7 +68,7 @@ describe('BrandsList states', () => {
   });
 
   it('stops loading and reports the error when the request fails', () => {
-    brandServiceSpy.getAllBrands.and.returnValue(
+    brandServiceSpy.getBrandsPage.and.returnValue(
       throwError(() => ({ error: { message: 'Server is down' } })),
     );
 
@@ -77,7 +81,7 @@ describe('BrandsList states', () => {
   it('gives the icon-only buttons an accessible name', () => {
     create();
 
-    response$.next([{ id: 1, name: 'Toyota', taxIdentificationNumber: 'T-1' } as Brand]);
+    response$.next(pageOf([{ id: 1, name: 'Toyota', taxIdentificationNumber: 'T-1' } as Brand]));
     fixture.detectChanges();
 
     const labels = Array.from(fixture.nativeElement.querySelectorAll('tbody button')).map((b) =>

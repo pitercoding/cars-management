@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Owner } from '../models/owner';
 import { Observable } from 'rxjs';
+import { Page } from '../models/page';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -13,6 +14,11 @@ export class OwnerService {
 
   getAllOwners(): Observable<Owner[]> {
     return this.http.get<Owner[]>(`${this.apiUrl}`);
+  }
+
+  /** One page, ordered by id. The backend limits the page size to 100. */
+  getOwnersPage(page: number, size: number): Observable<Page<Owner>> {
+    return this.http.get<Page<Owner>>(this.apiUrl, { params: { page, size } });
   }
 
   getOwnerById(id: number): Observable<Owner> {

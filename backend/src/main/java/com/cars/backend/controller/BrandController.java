@@ -1,6 +1,9 @@
 package com.cars.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import org.springframework.data.web.PagedModel;
 import com.cars.backend.dto.BrandRequestDTO;
 import com.cars.backend.dto.BrandResponseDTO;
 import com.cars.backend.service.BrandService;
@@ -32,10 +35,25 @@ public class BrandController {
     }
 
     // ========== READ ==========
-    @Operation(summary = "List all brands")
+    @Operation(summary = "List all brands",
+            description = "Without parameters, returns every brand as an array. With the optional `page` "
+                    + "parameter it returns one page instead (ordered by id): an object with `content` "
+                    + "and `page` (size, number, totalElements, totalPages).")
+    @Parameter(name = "page", in = ParameterIn.QUERY, required = false,
+            description = "Zero-based page number. Setting it turns on pagination")
+    @Parameter(name = "size", in = ParameterIn.QUERY, required = false,
+            description = "Page size, from 1 to 100 (default 10). Only used together with `page`")
     @GetMapping
     public List<BrandResponseDTO> getAllBrands() {
         return brandService.getAllBrands();
+    }
+
+    // Optional pagination: GET /api/brands?page=0&size=10 (the plain GET still returns the full list).
+    @Operation(hidden = true) // documented together with getAllBrands: OpenAPI allows one GET per path
+    @GetMapping(params = "page")
+    public PagedModel<BrandResponseDTO> getBrandsPage(@Parameter(description = "Zero-based page number") @RequestParam int page,
+                                           @Parameter(description = "Page size, from 1 to 100 (default 10)") @RequestParam(defaultValue = "10") int size) {
+        return brandService.getBrandsPage(page, size);
     }
 
     @Operation(summary = "Get a brand by id")
