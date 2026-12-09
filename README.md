@@ -56,13 +56,17 @@ It was built to show how I design and ship a complete application: a secured RES
 
 ## Screenshots
 
-| Login | Cars list with details |
+| Login | Cars list, paginated |
 |---|---|
-| ![Login page with the demo account filled in](docs/screenshots/login.png) | ![Cars list with the owner and accessories of a car expanded](docs/screenshots/cars-list.png) |
+| ![Login page with the demo account filled in](docs/screenshots/login.png) | ![Cars list showing the first of three pages](docs/screenshots/cars-list.png) |
 
-| Car form | Brands |
+| Car details | Car form |
 |---|---|
-| ![Form to edit a car](docs/screenshots/car-form.png) | ![Brands list](docs/screenshots/brands-list.png) |
+| ![A car expanded to show its owner and accessories](docs/screenshots/car-details.png) | ![Form to edit a car](docs/screenshots/car-form.png) |
+
+| Brands | Owners |
+|---|---|
+| ![Brands list, page 1 of 2](docs/screenshots/brands-list.png) | ![Owners list, page 1 of 2](docs/screenshots/owners-list.png) |
 
 | Users (admin only) | API documentation (Swagger UI) |
 |---|---|
@@ -82,18 +86,22 @@ It was built to show how I design and ship a complete application: a secured RES
 - Administrators also create, edit and delete users and choose their role.
 - Every user can change their own password.
 - Clear feedback: loading and empty states, field-level validation messages, readable error dialogs, and a notice when the server is waking up.
-- Responsive layout that works on phones, tablets and desktops. On a small screen the action buttons stay visible while the table scrolls sideways.
+- Every list is paginated (10 per page) with Previous and Next buttons and a total count.
+- Responsive layout that works on phones, tablets and desktops. On a phone the cars table keeps the name, the brand and large action buttons on screen, and moves the model and the year into the details.
 - Accessibility basics: a skip link, labelled forms and tables, keyboard-friendly controls and page titles that change with each screen.
 
 **For the engineer**
 
-- REST API built around request and response DTOs, with Bean Validation and a single JSON error format (400, 401, 403, 404, 409, 500).
+- REST API built around request and response DTOs, with Bean Validation and a single JSON error format (400, 401, 403, 404, 405, 409, 415, 429, 500), including the errors raised by the framework itself (bad parameter types, unreadable JSON, unknown routes).
 - Authentication with JWT and BCrypt; role-based access (`ADMIN` and `STANDARD_USER`) enforced on the server and mirrored in the UI.
+- Brute-force protection: after 5 failed logins in a minute, the client address is answered with `429` and a `Retry-After` header.
+- Optional server-side pagination (`?page=&size=`) on the cars, brands, owners, accessories and users listings, ordered by id, with the page size limited to 100.
 - Versioned database schema with Flyway; Hibernate only validates it.
 - Queries tuned against the N+1 problem, covered by a test that counts the SQL statements.
-- Interactive API documentation (OpenAPI / Swagger UI).
-- 85 backend tests (unit and integration tests against a real PostgreSQL) and 143 frontend tests.
-- GitHub Actions CI with lint, format check, build and tests, and Dependabot for weekly dependency updates.
+- Interactive API documentation (OpenAPI / Swagger UI) that describes every operation, its parameters and its error responses.
+- Security response headers on the frontend (`nosniff`, frame denial, referrer and permissions policies), and `noindex` so the demo stays out of search results.
+- 111 backend tests (unit and integration tests against a real PostgreSQL) and 187 frontend tests.
+- GitHub Actions CI with lint, format check, build and tests, and Dependabot for weekly dependency updates. The `main` branch is protected: changes arrive through pull requests with passing checks.
 - Docker images for the backend and frontend, and Docker Compose to run the whole stack locally with one command.
 
 ## Business rules
@@ -101,6 +109,7 @@ It was built to show how I design and ship a complete application: a secured RES
 - Roles: `ADMIN` manages users and everything else; `STANDARD_USER` manages cars, brands, owners and accessories.
 - A new user gets one of the two roles only; any other value is rejected.
 - Passwords have 4 to 72 characters and are stored hashed (BCrypt). Changing your own password requires the current one.
+- Failed logins are counted per client address: the sixth attempt within 60 seconds is refused with `429`, and a successful login clears the count.
 - The demo account is created only when `DEMO_PASSWORD` is set, always with the standard role, and the API refuses to change its password.
 - A car has exactly one brand, at most one owner and any number of accessories. An owner can have at most one car.
 - A car that still has an owner or accessories cannot be deleted (the API answers `400` and the screen explains why). A brand, owner or accessory that is still used by a car cannot be deleted either (`409`).
@@ -139,7 +148,7 @@ cars-management/
 ├─ backend/                       Spring Boot API
 │  ├─ src/main/java/com/cars/backend/
 │  │  ├─ auth/                    Login, users, roles and their DTOs
-│  │  ├─ config/                  Security, JWT, CORS, OpenAPI, admin and demo seeders
+│  │  ├─ config/                  Security, JWT, login rate limit, CORS, OpenAPI, admin and demo seeders
 │  │  ├─ controller/              REST endpoints for cars, brands, owners, accessories
 │  │  ├─ dto/  entity/            API models and JPA entities
 │  │  ├─ exception/               Global error handling
@@ -152,10 +161,10 @@ cars-management/
 │  │  ├─ auth/                    Guards, interceptor, login and user services and screens
 │  │  ├─ components/              Cars, brands, owners, accessories and the layout (menu, login)
 │  │  ├─ models/  services/       TypeScript models and HTTP services
-│  │  └─ shared/                  Form helpers (validation, field errors, table states)
+│  │  └─ shared/                  Form helpers, table states and the pagination state and pager
 │  ├─ src/environments/           API URL and demo account per environment
 │  ├─ Dockerfile  nginx.conf
-│  └─ vercel.json                 Single-page-app routing on Vercel
+│  └─ vercel.json                 Single-page-app routing and response headers on Vercel
 ├─ docs/screenshots/              Images used in this README
 ├─ .github/                       CI workflow, Dependabot, issue and pull request templates
 ├─ compose.yaml                   Local stack: PostgreSQL, backend and frontend
@@ -248,11 +257,11 @@ The backend integration tests **delete all rows of every table before each test*
 
 ```bash
 docker run -d --rm --name cars-test-db -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=cars_management -p 55432:5432 postgres:17
+  -e POSTGRES_DB=cars_management -p 35432:5432 postgres:17
 
 cd backend
 SPRING_PROFILES_ACTIVE=prod \
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:55432/cars_management \
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:35432/cars_management \
 SPRING_DATASOURCE_USERNAME=postgres SPRING_DATASOURCE_PASSWORD=postgres \
 JWT_SECRET=$(openssl rand -base64 32) ./mvnw verify
 
@@ -292,10 +301,10 @@ Interactive documentation: [`/swagger-ui.html`](https://cars-management-co0d.onr
 |---|---|---|
 | Auth | `/api/login` | `POST /` (public, returns a JWT) |
 | Cars | `/api/cars` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /findByName`, `GET /findByBrand`, `GET /findByManufactureYearGreaterThan` |
-| Brands | `/api/brands` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
-| Owners | `/api/owners` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /available` (owners without a car) |
-| Accessories | `/api/accessories` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
-| Users | `/api/users` | `POST /`, `GET /`, `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (admin only), `PUT /me/password` (any signed-in user) |
+| Brands | `/api/brands` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
+| Owners | `/api/owners` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}`, `GET /available` (owners without a car) |
+| Accessories | `/api/accessories` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}` |
+| Users | `/api/users` | `POST /`, `GET /`, `GET /?page=&size=` (paginated), `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (admin only), `PUT /me/password` (any signed-in user) |
 | Health | `/health` | `GET /` (public) |
 
 Example: sign in, then list the cars.
@@ -306,6 +315,15 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/login \
   -d '{"username":"demo","password":"demo-access-2026"}')
 
 curl http://localhost:8080/api/cars -H "Authorization: Bearer $TOKEN"
+```
+
+Without `page`, a listing returns every record as an array. With `page` (zero-based) it returns one page, ordered by id, and `size` defaults to 10 (maximum 100):
+
+```json
+{
+  "content": [ { "id": 11, "name": "Kia", "taxIdentificationNumber": "BR-100241" } ],
+  "page": { "size": 10, "number": 1, "totalElements": 16, "totalPages": 2 }
+}
 ```
 
 Errors always use the same JSON format:
@@ -321,11 +339,14 @@ Errors always use the same JSON format:
 
 | Status | Meaning |
 |---|---|
-| `400` | Invalid request (missing field, wrong current password, a car that still has an owner or accessories) |
+| `400` | Invalid request (missing or unreadable field, wrong parameter type, wrong current password, a car that still has an owner or accessories) |
 | `401` | Missing, invalid or expired token, or wrong login |
 | `403` | The user's role does not allow this action (or the demo account tried to change its password) |
-| `404` | The record does not exist |
+| `404` | The record or the route does not exist |
+| `405` | The HTTP method is not allowed on this route |
 | `409` | A unique constraint or a relation blocks the action (duplicate value, record still used by a car) |
+| `415` | The request body is not JSON |
+| `429` | Too many failed logins from the same address; wait for the number of seconds in `Retry-After` |
 | `500` | Unexpected error (details are logged on the server, not returned) |
 
 ## Database
@@ -345,8 +366,9 @@ To change the schema, add a new migration; never edit one that was already appli
 
 ## Quality: tests and CI
 
-- **Backend:** unit tests for the services and the seeders; integration tests that run the whole stack (security filters, controllers, services and a real PostgreSQL) through MockMvc, covering authentication, roles, validation, the error format, unique constraints and the demo account; and a test that counts SQL statements to keep the list endpoints free of the N+1 problem. JaCoCo produces the coverage report.
-- **Frontend:** unit tests for the services (HTTP contract), the guards, the interceptor, the login flow, the menu, the forms and the list screens.
+- **Backend:** unit tests for the services and the seeders; integration tests that run the whole stack (security filters, controllers, services and a real PostgreSQL) through MockMvc, covering authentication, roles, validation, the error format, pagination, the login rate limit, unique constraints and the demo account; and a test that counts SQL statements to keep the list endpoints free of the N+1 problem. JaCoCo produces the coverage report.
+- **Frontend:** unit tests for the services (HTTP contract), the guards, the interceptor, the login flow, the menu, the forms, the list screens and the shared pagination.
+- **OpenAPI:** tests check that the generated specification documents the error responses, the security scheme and the pagination parameters.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs on every pull request and push to `main`: the backend build and tests against a PostgreSQL service, and the frontend lint, format check, build and tests, plus a dependency audit. The workflow has read-only permissions and generates a throwaway JWT secret at run time.
 - **Dependabot** opens weekly pull requests for Maven, npm, the Docker base images and the GitHub Actions versions, grouped to keep them few.
 - Issue and pull request templates keep contributions consistent.
@@ -371,11 +393,11 @@ This is a portfolio demo, so some choices are intentional:
 
 - **No self-registration.** Accounts are created by an administrator, and visitors use the shared demo account. A real product would add sign-up with email verification.
 - The JWT lasts one hour and there is no refresh token: the user signs in again when it expires.
-- There is no rate limiting on the login endpoint.
+- The login rate limit is kept in memory, per client address: it resets when the backend restarts and is not shared between several instances. A deployment with more than one instance would need a shared store.
+- The lists are paginated but not searchable or sortable from the screens (the API has a few search endpoints for cars).
 - The demo data is shared by everyone who uses the demo account.
-- The lists load all records at once. The API already supports pagination (`GET /api/cars?page=0&size=10`), but the screens do not use it yet.
 
-Possible next steps: pagination and search in the lists, refresh tokens, rate limiting, audit of changes, and moving the frontend tests from Karma to Vitest.
+Possible next steps: search and sorting in the lists, refresh tokens, a shared rate-limit store, audit of changes, and moving the frontend tests from Karma to Vitest.
 
 ## License
 
