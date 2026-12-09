@@ -1,0 +1,5 @@
+# Search engines may crawl the app, but every page asks not to be indexed
+# (meta robots and the X-Robots-Tag header). Blocking the crawl here would hide
+# that instruction, so crawling is left open on purpose.
+User-agent: *
+Allow: /
