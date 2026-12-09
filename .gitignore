@@ -12,7 +12,7 @@ frontend/.angular/
 *.iml
 .vscode/
 
-# Sistema
+# Operating system files
 .DS_Store
 Thumbs.db
 

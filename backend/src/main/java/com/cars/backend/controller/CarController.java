@@ -56,7 +56,7 @@ public class CarController {
         return carService.getCarsPage(page, size);
     }
 
-    // AUTOMATICALLY DERIVED QUERY
+    // Exact name match
     @Operation(summary = "Find cars by name")
     @GetMapping("/findByName")
     public ResponseEntity<List<CarResponseDTO>> findByName(@Parameter(description = "Exact car name") @RequestParam String name) {
@@ -64,7 +64,7 @@ public class CarController {
         return ResponseEntity.ok(carNameList);
     }
 
-    // AUTOMATICALLY DERIVED QUERY
+    // All cars of one brand
     @Operation(summary = "Find cars of a brand")
     @GetMapping("/findByBrand")
     public ResponseEntity<List<CarResponseDTO>> findByBrandId(@Parameter(description = "Id of the brand") @RequestParam Long brandId) {
@@ -72,7 +72,7 @@ public class CarController {
         return ResponseEntity.ok(carBrandList);
     }
 
-    // AUTOMATICALLY DERIVED QUERY
+    // Cars made after the given year (exclusive)
     @Operation(summary = "Find cars made after a year")
     @GetMapping("/findByManufactureYearGreaterThan")
     public ResponseEntity<List<CarResponseDTO>> findByManufactureYearGreaterThan(@Parameter(description = "Only cars made after this year") @RequestParam int manufactureYear) {
