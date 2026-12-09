@@ -73,6 +73,31 @@ describe('CarsList', () => {
     expect(text()).toContain('Toyota');
   });
 
+  it('hides model and year columns on small screens and shows them in the details instead', () => {
+    create([withOwner]);
+
+    const hiddenOnSmall = (selector: string) =>
+      Array.from(fixture.nativeElement.querySelectorAll(selector)).every((cell) =>
+        (cell as HTMLElement).classList.contains('d-none'),
+      );
+    const headers = Array.from(fixture.nativeElement.querySelectorAll('thead th')) as HTMLElement[];
+    const header = (name: string) => headers.find((th) => th.textContent?.trim() === name)!;
+
+    expect(header('Model').classList).toContain('d-none');
+    expect(header('Manufacture Year').classList).toContain('d-none');
+    expect(header('Name').classList).not.toContain('d-none');
+    expect(header('Brand').classList).not.toContain('d-none');
+    expect(hiddenOnSmall('tbody tr:first-child td:nth-child(3)')).toBeTrue();
+    expect(hiddenOnSmall('tbody tr:first-child td:nth-child(4)')).toBeTrue();
+
+    detailsButton(0).click();
+    fixture.detectChanges();
+
+    const smallOnly = fixture.nativeElement.querySelector('.d-sm-none') as HTMLElement;
+    expect(smallOnly.textContent).toContain('XEi');
+    expect(smallOnly.textContent).toContain('2021');
+  });
+
   it('gives the details button a name and an expanded state that follows the click', () => {
     create([withOwner, free]);
 

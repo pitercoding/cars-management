@@ -96,6 +96,14 @@ body {
   margin-left: 0.25rem;
 }
 
+/* Touch screens: the icon buttons grow to the 44px that fingers need */
+@media (max-width: 575.98px) {
+  .actions-cell .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* =========================
    RESPONSIVE TABLES
 ========================= */
