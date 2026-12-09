@@ -22,8 +22,8 @@
                 <tr>
                   <th scope="col">ID</th>
                   <th scope="col">Name</th>
-                  <th scope="col">Model</th>
-                  <th scope="col">Manufacture Year</th>
+                  <th scope="col" class="d-none d-sm-table-cell">Model</th>
+                  <th scope="col" class="d-none d-sm-table-cell">Manufacture Year</th>
                   <th scope="col">Brand</th>
                   <th scope="col" class="actions-cell-header">Actions</th>
                 </tr>
@@ -33,8 +33,8 @@
                   <tr>
                     <td>{{ car.id }}</td>
                     <td>{{ car.name }}</td>
-                    <td>{{ car.model }}</td>
-                    <td>{{ car.manufactureYear }}</td>
+                    <td class="d-none d-sm-table-cell">{{ car.model }}</td>
+                    <td class="d-none d-sm-table-cell">{{ car.manufactureYear }}</td>
                     <td>{{ car.brand?.name }}</td>
                     <!-- ACTIONS -->
                     <td class="actions-cell">
@@ -77,6 +77,15 @@
                   @if (expandedCarId === car.id) {
                     <tr class="bg-light">
                       <td colspan="6">
+                        <!-- MODEL AND YEAR: columns hidden on small screens, shown here instead -->
+                        <div class="d-sm-none">
+                          <strong>Model</strong><br />
+                          {{ car.model }}
+                          <hr />
+                          <strong>Manufacture Year</strong><br />
+                          {{ car.manufactureYear }}
+                          <hr />
+                        </div>
                         <!-- OWNER -->
                         <strong>Owner</strong><br />
                         @if (car.owner) {
