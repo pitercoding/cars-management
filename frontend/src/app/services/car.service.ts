@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Car } from '../models/car';
+import { Page } from '../models/page';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -11,8 +12,9 @@ export class CarService {
   private http = inject(HttpClient);
   private apiUrl = environment.SERVER + '/api/cars';
 
-  getAllCars(): Observable<Car[]> {
-    return this.http.get<Car[]>(`${this.apiUrl}`);
+  /** One page of cars, ordered by id. The backend limits the page size to 100. */
+  getCarsPage(page: number, size: number): Observable<Page<Car>> {
+    return this.http.get<Page<Car>>(this.apiUrl, { params: { page, size } });
   }
 
   getCarById(id: number): Observable<Car> {

@@ -33,6 +33,12 @@ export class CarsList {
   carEdit: Car = new Car();
   expandedCarId: number | null = null;
 
+  // Pagination: the backend sends one page at a time (zero-based page number).
+  readonly pageSize = 10;
+  page = 0;
+  totalPages = 0;
+  totalElements = 0;
+
   @ViewChild('modalCarsList') modalCarsList!: TemplateRef<unknown>;
   modalRef!: MdbModalRef<unknown>;
 
@@ -40,17 +46,28 @@ export class CarsList {
   private carService = inject(CarService);
 
   constructor() {
-    this.getAllCars();
+    this.loadPage(0);
   }
 
   // ======================
   // LOAD
   // ======================
-  getAllCars(): void {
+  loadPage(page: number): void {
     this.loading = true;
-    this.carService.getAllCars().subscribe({
-      next: (cars) => {
-        this.list = cars;
+    this.list = [];
+    this.expandedCarId = null;
+    this.carService.getCarsPage(page, this.pageSize).subscribe({
+      next: (result) => {
+        const { number, totalPages, totalElements } = result.page;
+        // The page can vanish when cars were deleted meanwhile: show the last one instead.
+        if (!result.content.length && number > 0 && totalPages > 0) {
+          this.loadPage(totalPages - 1);
+          return;
+        }
+        this.list = result.content;
+        this.page = number;
+        this.totalPages = totalPages;
+        this.totalElements = totalElements;
         this.loading = false;
       },
       error: (err) => {
@@ -59,6 +76,18 @@ export class CarsList {
         Swal.fire('Error', msg, 'error');
       },
     });
+  }
+
+  previousPage(): void {
+    if (this.page > 0 && !this.loading) {
+      this.loadPage(this.page - 1);
+    }
+  }
+
+  nextPage(): void {
+    if (this.page < this.totalPages - 1 && !this.loading) {
+      this.loadPage(this.page + 1);
+    }
   }
 
   // ======================
@@ -91,7 +120,7 @@ export class CarsList {
 
   returnDetails(car: Car | undefined): void {
     if (car) {
-      this.getAllCars();
+      this.loadPage(this.page);
     }
     this.modalRef.close();
   }
@@ -147,7 +176,9 @@ export class CarsList {
 
     this.carService.deleteCar(car.id).subscribe({
       next: () => {
-        this.list = this.list.filter((c) => c.id !== car.id);
+        // Reload so the page fills up again; if it was the last car of the last page, step back.
+        const onlyOneLeft = this.list.length === 1 && this.page > 0;
+        this.loadPage(onlyOneLeft ? this.page - 1 : this.page);
         Swal.fire('Deleted!', 'Car deleted successfully.', 'success');
       },
       error: (err) => {

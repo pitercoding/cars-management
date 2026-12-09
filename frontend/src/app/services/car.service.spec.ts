@@ -21,12 +21,14 @@ describe('CarService', () => {
 
   afterEach(() => controller.verify());
 
-  it('lists the cars', () => {
-    service.getAllCars().subscribe();
+  it('asks the backend for one page of cars', () => {
+    service.getCarsPage(2, 10).subscribe();
 
-    const req = controller.expectOne(url);
+    const req = controller.expectOne((r) => r.url === url);
     expect(req.request.method).toBe('GET');
-    req.flush([]);
+    expect(req.request.params.get('page')).toBe('2');
+    expect(req.request.params.get('size')).toBe('10');
+    req.flush({ content: [], page: { size: 10, number: 2, totalElements: 0, totalPages: 0 } });
   });
 
   it('loads one car by id', () => {
