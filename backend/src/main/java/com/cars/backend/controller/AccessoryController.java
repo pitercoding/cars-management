@@ -1,5 +1,6 @@
 package com.cars.backend.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import com.cars.backend.dto.AccessoryRequestDTO;
 import com.cars.backend.dto.AccessoryResponseDTO;
 import com.cars.backend.service.AccessoryService;
@@ -23,6 +24,7 @@ public class AccessoryController {
     }
 
     // ========== CREATE ==========
+    @Operation(summary = "Create an accessory")
     @PostMapping
     public ResponseEntity<AccessoryResponseDTO> postAccessory(@Valid @RequestBody AccessoryRequestDTO accessory) {
         AccessoryResponseDTO savedAccessory = accessoryService.postAccessory(accessory);
@@ -30,23 +32,27 @@ public class AccessoryController {
     }
 
     // ========== READ ==========
+    @Operation(summary = "List all accessories")
     @GetMapping
     public List<AccessoryResponseDTO> getAllAccessories() {
         return accessoryService.getAllAccessories();
     }
 
+    @Operation(summary = "Get an accessory by id")
     @GetMapping("/{id}")
     public AccessoryResponseDTO getAccessoryById(@PathVariable Long id) {
         return accessoryService.getAccessoryById(id);
     }
 
     // ========== UPDATE ==========
+    @Operation(summary = "Update an accessory")
     @PutMapping("/{id}")
     public AccessoryResponseDTO updateAccessory(@PathVariable Long id, @Valid @RequestBody AccessoryRequestDTO accessory) {
         return accessoryService.updateAccessory(accessory, id);
     }
 
     // ========== DELETE ==========
+    @Operation(summary = "Delete an accessory")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAccessory(@PathVariable Long id) {
         accessoryService.deleteAccessory(id);
