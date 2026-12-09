@@ -4,6 +4,7 @@ import com.cars.backend.auth.User;
 import com.cars.backend.auth.UserRepository;
 import com.cars.backend.auth.UserRoles;
 import com.cars.backend.config.JwtServiceGenerator;
+import com.cars.backend.config.LoginRateLimiter;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,9 +41,11 @@ public abstract class ApiIntegrationTest {
     @Autowired protected UserRepository userRepository;
     @Autowired protected PasswordEncoder passwordEncoder;
     @Autowired protected JwtServiceGenerator jwtService;
+    @Autowired protected LoginRateLimiter loginRateLimiter;
 
     @BeforeEach
     void cleanDatabase() {
+        loginRateLimiter.clear();
         jdbcTemplate.execute("DELETE FROM car_accessory");
         jdbcTemplate.execute("DELETE FROM car");
         jdbcTemplate.execute("DELETE FROM owner");

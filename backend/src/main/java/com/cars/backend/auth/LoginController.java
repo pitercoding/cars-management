@@ -31,6 +31,9 @@ public class LoginController {
             content = @Content(mediaType = "text/plain", schema = @Schema(type = "string")))
     @ApiResponse(responseCode = "401", description = "Invalid username or password",
             content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "429",
+            description = "Too many failed attempts from this address; wait for the time in the Retry-After header",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     @PostMapping
     public ResponseEntity<String> signIn(@Valid @RequestBody Login login) {
         String token = loginService.signIn(login);
